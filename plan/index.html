@@ -85,7 +85,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   background:color-mix(in srgb,var(--label-bg) 76%,transparent);color:var(--label-ink);white-space:nowrap;will-change:transform}
 .pop{position:absolute;z-index:5;width:min(250px,calc(100% - 20px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;
   padding:10px 11px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-size:13px;display:flex;flex-direction:column;gap:7px}
-.pop[hidden],#shareOut[hidden],#shareBox[hidden],#roNote[hidden]{display:none}
+#found[hidden],.pop[hidden],#shareOut[hidden],#shareBox[hidden],#roNote[hidden]{display:none}
 .pop .top{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;align-items:center}
 .pop .top button{border:0;background:none;font-size:18px;line-height:1;padding:0 2px;color:var(--muted)}
 .pop .who{font-size:15px;font-weight:500;overflow-wrap:anywhere}
@@ -190,6 +190,8 @@ body.ro #segL button:not([aria-pressed="true"]),body.ro #segR button:not([aria-p
       <div>
         <p class="sec">Рассадка по именам</p>
         <p class="hint edit-only">Нажмите на стул в 3D или на строку списка, чтобы посадить гостя.</p>
+        <div class="addrow" style="margin-bottom:6px"><input id="find" type="search" placeholder="Найти гостя по имени" autocomplete="off" aria-label="Найти гостя по имени"></div>
+        <div id="found" class="pool" hidden></div>
         <div id="rosters" class="rosters"></div>
         <p class="hint" id="unseated" style="margin-top:8px"></p>
         <details class="edit-only" id="poolBox"><summary>Список гостей</summary>
@@ -219,6 +221,7 @@ body.ro #segL button:not([aria-pressed="true"]),body.ro #segR button:not([aria-p
         <div class="checks">
           <label class="check"><input type="checkbox" id="ckLabels" checked> Подписи</label>
           <label class="check"><input type="checkbox" id="ckNames" checked> Имена</label>
+          <label class="check"><input type="checkbox" id="ckCards" checked> Карточки</label>
           <label class="check"><input type="checkbox" id="ckTent" checked> Шатёр</label>
           <label class="check"><input type="checkbox" id="ckSet" checked> Сервировка</label>
           <label class="check"><input type="checkbox" id="ckFood" checked> Блюда</label>
@@ -575,7 +578,7 @@ function addChair(parent, x, z, fx, fz){
   const hit = new T.Mesh(hitGeo, hitMat); hit.position.y = .5; hit.userData.part = 'h'; c.add(hit);          // по тонким ножкам пальцем не попасть
   parent.add(c); return c;
 }
-function regSeat(id, table, c, x, z, fx, fz, st){ c.userData.seat = st; c.userData.seatId = id; seatReg.set(id, {id, table, x, z, fx, fz, obj: c, st}); }
+function regSeat(id, table, c, x, z, fx, fz, st, px, pz){ c.userData.seat = st; c.userData.seatId = id; seatReg.set(id, {id, table, x, z, fx, fz, obj: c, st, px, pz}); }
 const plateGeo = new T.CylinderGeometry(.135, .12, .014, 28), rimGeo = new T.BoxGeometry(.105, .012, .105);            // сложенная салфетка на тарелке
 const glassGeo = new T.CylinderGeometry(.032, .024, .13, 14), cutGeo = new T.BoxGeometry(.014, .004, .19);
 function addSetting(parent, x, z, fx, fz, y){
@@ -631,7 +634,7 @@ const roundSeats = {};
     for (let i = 0; i < t.n; i++){
       const a = away + (i - (t.n - 1) / 2) * t.step * DEG, ux = Math.cos(a), uz = Math.sin(a);
       const st = seatScore(t.x + ux * (ROUND_R + CHAIR_D), t.z + uz * (ROUND_R + CHAIR_D), -ux, -uz); (t.scores = t.scores || []).push(st);
-      regSeat(t.key + '-' + i, t.key, addChair(g, t.x + ux * (ROUND_R + CHAIR_D), t.z + uz * (ROUND_R + CHAIR_D), -ux, -uz), t.x + ux * (ROUND_R + CHAIR_D), t.z + uz * (ROUND_R + CHAIR_D), -ux, -uz, st);
+      regSeat(t.key + '-' + i, t.key, addChair(g, t.x + ux * (ROUND_R + CHAIR_D), t.z + uz * (ROUND_R + CHAIR_D), -ux, -uz), t.x + ux * (ROUND_R + CHAIR_D), t.z + uz * (ROUND_R + CHAIR_D), -ux, -uz, st, t.x + ux * (ROUND_R - .22), t.z + uz * (ROUND_R - .22));
       addSetting(g, t.x + ux * (ROUND_R - .22), t.z + uz * (ROUND_R - .22), -ux, -uz, TABLE_H);
     }
   }
@@ -775,7 +778,7 @@ function seatWave(key){
   const w = waves[key], sign = key === 'R' ? 1 : -1;
   scene.remove(w.seats); w.seats = new T.Group(); scene.add(w.seats);
   for (const id of [...seatReg.keys()]) if (id.startsWith(key + '-')) seatReg.delete(id);
-  for (const s of waveSeats(sign, state[key])){ regSeat(key + '-' + s.slot, key, addChair(w.seats, s.x, s.z, s.fx, s.fz), s.x, s.z, s.fx, s.fz, seatScore(s.x, s.z, s.fx, s.fz)); addSetting(w.seats, s.px, s.pz, s.fx, s.fz, TABLE_H); }
+  for (const s of waveSeats(sign, state[key])){ regSeat(key + '-' + s.slot, key, addChair(w.seats, s.x, s.z, s.fx, s.fz), s.x, s.z, s.fx, s.fz, seatScore(s.x, s.z, s.fx, s.fz), s.px, s.pz); addSetting(w.seats, s.px, s.pz, s.fx, s.fz, TABLE_H); }
   applySettings(); applyScores(); if (typeof syncSeating === 'function') syncSeating();
 }
 function applySettings(){ const on = $('ckSet').checked, food = $('ckFood').checked; scene.traverse(o => { if (o.userData.setting) o.visible = on; if (o.userData.food) o.visible = food; }); touch(true); }
@@ -997,10 +1000,54 @@ function syncSeating(){
   const sat = seatedIds(), free = state.guests.filter(g => !sat.has(g.id));
   $('unseated').textContent = state.guests.length ? (free.length ? `Не рассажены (${free.length}): ` + free.map(g => g.name).join(', ') : 'Все гости из списка рассажены') : (RO ? (INAPP ? '' : 'Имена появятся, если открыть ссылку целиком, вместе с частью после #') : 'Список гостей пуст: добавьте имена ниже или прямо у стула');
   $('pool').innerHTML = state.guests.map(g => `<button type="button" class="chipb" data-del="${esc(g.id)}" title="Убрать из списка">${esc(g.name)}${g.note ? `<small>${esc(g.note)}</small>` : ''}<b>×</b></button>`).join('');
-  touch();
+  buildCards(); renderFound(); touch();
 }
 function seatGuest(seatId, gid){ for (const id of Object.keys(state.seats)) if (state.seats[id] === gid) delete state.seats[id]; state.seats[seatId] = gid; save(); syncSeating(); renderPop(); }
 function addGuest(name, g){ name = clip(name, 40); if (!name) return null; const guest = {id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), name, note: '', g: g || ''}; state.guests.push(guest); return guest; }
+
+// именные карточки: домик из плотной бумаги за тарелкой, имя с обеих сторон
+const cards = new T.Group(); scene.add(cards);
+const cardTex = new Map(), cardGeo = new T.PlaneGeometry(.115, .062);
+function cardMat(name){
+  if (cardTex.has(name)) return cardTex.get(name);
+  const c = document.createElement('canvas'); c.width = 368; c.height = 198; const g = c.getContext('2d');
+  g.fillStyle = '#FBF6EA'; g.fillRect(0, 0, 368, 198);
+  g.strokeStyle = '#B8975A'; g.lineWidth = 3; g.strokeRect(10, 10, 348, 178); g.lineWidth = 1; g.strokeRect(17, 17, 334, 164);
+  g.fillStyle = '#B8975A'; for (const x of [150, 184, 218]){ g.beginPath(); g.arc(x, 158, x === 184 ? 3.2 : 2, 0, 7); g.fill(); }      // три точки под именем
+  const words = name.split(' '), lines = words.length > 1 && name.length > 11 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [name];
+  let fs = lines.length > 1 ? 50 : 64; const font = z => `${z}px "Tenor Sans", Georgia, serif`;
+  g.font = font(fs); while (fs > 22 && Math.max(...lines.map(l => g.measureText(l).width)) > 308){ fs -= 2; g.font = font(fs); }
+  g.fillStyle = '#2B2520'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  lines.forEach((l, i) => g.fillText(l, 184, 88 + (i - (lines.length - 1) / 2) * fs * 1.12));
+  const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8;
+  const m = new T.MeshStandardMaterial({map: t, roughness:.85}); cardTex.set(name, m); return m;
+}
+function buildCards(){
+  while (cards.children.length) cards.remove(cards.children[0]);
+  cards.visible = $('ckCards').checked;
+  for (const sr of seatReg.values()){ const g = guestById(state.seats[sr.id]); if (!g || sr.px === undefined) continue;
+    const card = new T.Group(), m = cardMat(g.name);
+    for (const side of [0, 1]){ const pv = new T.Group(), f = new T.Mesh(cardGeo, m); pv.rotation.y = side * Math.PI; f.rotation.x = -.3; f.position.set(0, .0296, .009); f.castShadow = true; pv.add(f); card.add(pv); }
+    card.position.set(sr.px + sr.fx * .2, TABLE_H + .003, sr.pz + sr.fz * .2); card.rotation.y = Math.atan2(-sr.fx, -sr.fz); card.scale.setScalar(1.2); cards.add(card); }
+  touch(true);
+}
+if (document.fonts && document.fonts.load) document.fonts.load('40px "Tenor Sans"', 'Абв').then(() => { for (const m of cardTex.values()){ m.map.dispose(); m.dispose(); } cardTex.clear(); buildCards(); }).catch(() => {});
+$('ckCards').addEventListener('change', () => { cards.visible = $('ckCards').checked; touch(true); });
+
+// поиск гостя: камера подлетает к его месту
+function flyToSeat(id){ const sr = seatReg.get(id); if (!sr) return; closePop();
+  selRing.position.set(sr.x, .03, sr.z); selRing.visible = true;
+  document.querySelectorAll('#views button').forEach(q => q.setAttribute('aria-pressed', 'false'));
+  const p = new T.Vector3(sr.x - sr.fx * 1.9 - sr.fz * .9, 1.8, sr.z - sr.fz * 1.9 + sr.fx * .9), t = new T.Vector3(sr.px, .82, sr.pz);
+  if (reduce){ camera.position.copy(p); controls.target.copy(t); controls.update(); touch(); } else fly = {p0: camera.position.clone(), t0: controls.target.clone(), p1: p, t1: t, s: performance.now()}; }
+function renderFound(){ const q = $('find').value.trim().toLowerCase().replace(/ё/g, 'е'), box = $('found'); if (!q){ box.hidden = true; return; }
+  const seatOf = {}; for (const id of seatReg.keys()) if (state.seats[id]) seatOf[state.seats[id]] = id;
+  const hits = state.guests.filter(g => g.name.toLowerCase().replace(/ё/g, 'е').includes(q)).slice(0, 12);
+  box.hidden = false; box.innerHTML = hits.length ? hits.map(g => { const id = seatOf[g.id], sr = id && seatReg.get(id), t = sr && TABLES.find(k => k.key === sr.table);
+    return `<button type="button" class="chipb" ${id ? `data-seat="${id}"` : 'disabled'}>${esc(g.name)}<small>${t ? esc(t.title) + ', место ' + (tableSeats(sr.table).indexOf(id) + 1) : 'не рассажен'}</small></button>`; }).join('') : '<span class="hint">Никого не нашлось</span>'; }
+$('find').addEventListener('input', renderFound);
+$('find').addEventListener('keydown', e => { if (e.key === 'Enter'){ const b = $('found').querySelector('button[data-seat]'); if (b){ flyToSeat(b.dataset.seat); e.target.blur(); } } });
+$('found').addEventListener('click', e => { const b = e.target.closest('button[data-seat]'); if (b) flyToSeat(b.dataset.seat); });
 
 // окно у стула
 let popSeat = null, popXY = [0, 0];
@@ -1008,7 +1055,7 @@ const selRing = new T.Mesh(new T.RingGeometry(.33, .385, 40), new T.MeshBasicMat
 selRing.rotation.x = -Math.PI / 2; selRing.visible = false; scene.add(selRing);
 function openPop(id, x, y){ const sr = seatReg.get(id); if (!sr) return; popSeat = id; if (x !== undefined) popXY = [x, y];
   selRing.position.set(sr.x, .03, sr.z); selRing.visible = true; renderPop(); syncSeating(); }
-function closePop(){ if (!popSeat) return; popSeat = null; $('pop').hidden = true; selRing.visible = false; syncSeating(); }
+function closePop(){ selRing.visible = false; touch(); if (!popSeat) return; popSeat = null; $('pop').hidden = true; syncSeating(); }
 function renderPop(){
   const pop = $('pop'), sr = seatReg.get(popSeat); if (!sr){ pop.hidden = true; selRing.visible = false; popSeat = null; return; }
   const t = TABLES.find(q => q.key === sr.table), n = tableSeats(sr.table).indexOf(popSeat) + 1, g = guestById(state.seats[popSeat]);
@@ -1097,7 +1144,7 @@ function frame(now){
 resize(); seatWave('L'); seatWave('R'); applyDecor(); renderPanel(); setTime(14.75); setView('all', true);
 requestAnimationFrame(frame);
 applyScores(); syncSeating(); if (RO) setRO(true);
-window.__seating = {setView, state, waveSeats, setTime, sunAt, seatScore, ROUNDS, openPop, closePop, seatReg, addGuest, seatGuest, shareLink, ALL_SEATS};
+window.__seating = {flyToSeat, setView, state, waveSeats, setTime, sunAt, seatScore, ROUNDS, openPop, closePop, seatReg, addGuest, seatGuest, shareLink, ALL_SEATS};
 })();
 </script>
 
