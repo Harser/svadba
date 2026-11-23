@@ -39,9 +39,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .app{height:100%;display:grid;grid-template-columns:348px minmax(0,1fr);gap:12px;padding-block:12px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .panel{min-height:0;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.ph{padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+.ph{padding:14px 16px 12px;border-bottom:1px solid var(--line)}
 .ph h1{font-family:var(--f-display);font-weight:400;font-size:26px;line-height:1.1;margin:0;letter-spacing:.01em}
 .ph p{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+.savebar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.savebar .st{flex:1;min-width:120px;font-size:12px;color:var(--muted)}
+.savebar.dirty .st{color:var(--accent);font-weight:500}
+.cloudbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
+.cloudbar .cst{flex:1;min-width:110px}
+.cloudbar.ok .cst{color:var(--ink)}
+.cloudbar input{flex:1;min-width:100px;font:inherit;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.btn.sm{padding:4px 8px;font-size:12px;border-radius:7px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.42;cursor:default}
 .pb{flex:1;min-height:0;overflow:auto;padding:12px 16px 16px;display:flex;flex-direction:column;gap:14px}
 .verdict{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:13.5px}
 .verdict b{font-weight:600}
@@ -85,7 +95,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   background:color-mix(in srgb,var(--label-bg) 76%,transparent);color:var(--label-ink);white-space:nowrap;will-change:transform}
 .pop{position:absolute;z-index:5;width:min(250px,calc(100% - 20px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;
   padding:10px 11px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-size:13px;display:flex;flex-direction:column;gap:7px}
-#found[hidden],.pop[hidden],#shareOut[hidden],#shareBox[hidden],#roNote[hidden]{display:none}
+#found[hidden],.pop[hidden],#shareOut[hidden],#shareBox[hidden],#roNote[hidden],#roBar[hidden],#cloudForm[hidden],#cloudBar[hidden]{display:none}
 .pop .top{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;align-items:center}
 .pop .top button{border:0;background:none;font-size:18px;line-height:1;padding:0 2px;color:var(--muted)}
 .pop .who{font-size:15px;font-weight:500;overflow-wrap:anywhere}
@@ -142,6 +152,26 @@ body.ro #segL button:not([aria-pressed="true"]),body.ro #segR button:not([aria-p
     <div class="ph">
       <h1>Рассадка в 3D</h1>
       <p>Шатёр White Podium · 22 августа 2027<span id="roNote" hidden> · только просмотр</span></p>
+      <div class="savebar edit-only" id="saveBar">
+        <span class="st" id="saveStatus">Изменений нет</span>
+        <button type="button" class="btn" id="btnRevert" disabled>Отменить</button>
+        <button type="button" class="btn primary" id="btnSave" disabled>Сохранить</button>
+      </div>
+      <div class="cloudbar edit-only" id="cloudBar">
+        <span class="cst" id="cloudStatus">☁ Облако не подключено</span>
+        <button type="button" class="btn sm" id="btnCloudLogin">Подключить</button>
+        <button type="button" class="btn sm" id="btnCloudPull" hidden title="Загрузить последнюю сохранённую версию из Google-таблицы">↻ Обновить</button>
+        <button type="button" class="btn sm" id="btnCloudLogout" hidden>Выйти</button>
+      </div>
+      <form class="cloudbar edit-only" id="cloudForm" hidden>
+        <input type="password" id="cloudPin" placeholder="Код доступа к таблице" autocomplete="current-password" aria-label="Код доступа к Google-таблице">
+        <button type="submit" class="btn sm primary">Войти</button>
+        <button type="button" class="btn sm" id="btnCloudCancel">×</button>
+      </form>
+      <div class="savebar" id="roBar" hidden>
+        <span class="st">Открыт снимок по ссылке</span>
+        <button type="button" class="btn primary" id="btnUnlock">Редактировать</button>
+      </div>
     </div>
     <div class="pb">
       <div>
@@ -229,11 +259,16 @@ body.ro #segL button:not([aria-pressed="true"]),body.ro #segR button:not([aria-p
       </div>
 
       <div class="edit-only" id="shareBox" hidden>
-        <p class="sec">Показать другим</p>
-        <button class="btn" id="btnShare">Ссылка для просмотра</button>
+        <p class="sec">Показать другим и резервная копия</p>
+        <div class="chips" style="margin-bottom:8px">
+          <button type="button" class="btn" id="btnShare">Ссылка для просмотра</button>
+          <button type="button" class="btn" id="btnExport">Скачать JSON</button>
+          <button type="button" class="btn" id="btnImport">Загрузить JSON</button>
+          <input type="file" id="fileImport" accept="application/json,.json" hidden>
+        </div>
         <div id="shareOut" hidden>
           <div class="addrow"><input id="shareUrl" readonly aria-label="Ссылка для просмотра"><button class="btn" id="btnCopy">Скопировать</button></div>
-          <p class="hint" style="margin-top:6px">Открывается в браузере телефона без входа: можно крутить и переключать, менять нельзя. Ссылка хранит снимок рассадки — после изменений сделайте новую.</p>
+          <p class="hint" style="margin-top:6px">Открывается в браузере телефона без входа: можно крутить и переключать, а при желании нажать «Редактировать». Ссылка хранит снимок рассадки — после изменений сделайте новую.</p>
         </div>
       </div>
     </div>
@@ -285,7 +320,8 @@ const COUPLE = {x:0, z:1.3, w:2.0, d:0.8};
 const WATER = 190;                                          // азимут стены у воды: измерен по спутниковому снимку, шатёр на 55.983062, 37.715941
 // state.guests — список гостей [{id, name, note, g}] (g — за какой стол обычно садится), state.seats — {место: id гостя}
 const state = {L:10, R:11, decor:'islands', water:WATER, far:'solid', guests:[], seats:{}};
-const LSKEY = 'seating3d.4', VIEW_URL = 'https://harser.github.io/svadba/plan/';                       // VIEW_URL — адрес страницы просмотра; пусто — кнопка «поделиться» скрыта
+const LSKEY = 'seating3d.4', PINKEY = 'seating3d.pin', VIEW_URL = 'https://harser.github.io/svadba/plan/';
+const CLOUD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw56EnELTZAkxYB2vZprdiidjOswQCaMu0G-UzCJwM_OZF2rmNgxT5YvHxvRPSmFgzmcQ/exec';
 const SLOTS = ['ao0', 'ao1', 'ao2', 'ao3', 'ao4', 'bi0', 'end', 'bo0', 'bo1', 'bo2', 'bo3', 'ai0'];      // места волнового стола по кругу, от ближнего к молодожёнам края у стены
 const ALL_SEATS = [...ROUNDS.flatMap(t => Array.from({length: t.n}, (_, i) => t.key + '-' + i)), ...['L', 'R'].flatMap(k => SLOTS.map(sl => k + '-' + sl))];
 const clip = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
@@ -307,9 +343,13 @@ const VIEW = (() => { try{ const h = location.hash; if (!h.startsWith('#p=')) re
   if (!Array.isArray(a) || a[0] !== 1 || !Array.isArray(a[5])) return null; const guests = [], seats = {};
   a[5].slice(0, ALL_SEATS.length).forEach((nm, i) => { if (clip(nm, 40)){ guests.push({id: 's' + i, name: nm}); seats[ALL_SEATS[i]] = 's' + i; } });
   return {L: a[1], R: a[2], decor: a[3] ? 'garland' : 'islands', far: a[4] ? 'glass' : 'solid', guests, seats}; }catch(e){ return null; } })();
-const INAPP = !!(window.claude && typeof window.claude.use === 'function');        // открыто внутри Claude; иначе это страница просмотра
-let RO = !!VIEW || !INAPP;                                   // только просмотр: по ссылке или если у зрителя нет права менять данные
-if (VIEW) adopt(VIEW); else if (INAPP){ try{ adopt(JSON.parse(localStorage.getItem(LSKEY) || 'null')); }catch(e){} }
+const INAPP = !!(window.claude && typeof window.claude.use === 'function');        // открыто внутри Claude
+let RO = !!VIEW, unlockedFromLink = false;                                         // по ссылке #p= открывается просмотр (можно включить редактирование кнопкой); иначе сразу редактор
+let persistedJSON = '', baselineJSON = '';
+try{ const raw = localStorage.getItem(LSKEY); if (raw){ persistedJSON = raw; if (!VIEW) adopt(JSON.parse(raw)); } }catch(e){}
+if (VIEW) adopt(VIEW);
+baselineJSON = JSON.stringify(canon());
+if (!persistedJSON && !VIEW) persistedJSON = baselineJSON;
 const seatReg = new Map(), nameEls = new Map();              // место → {id, table, n, x, z, fx, fz, obj, st}; место → подпись с именем
 
 // ---------- сцена ----------
@@ -972,20 +1012,164 @@ const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '
 const guestById = id => state.guests.find(g => g.id === id);
 const tableSeats = key => ALL_SEATS.filter(id => id.startsWith(key + '-') && seatReg.has(id));           // по кругу стола
 const seatedIds = () => new Set([...seatReg.keys()].map(id => state.seats[id]).filter(Boolean));
-let dbDoc = null, writeT = null, writing = false, again = false, lastJSON = '';
+let dbDoc = null, writing = false, lastJSON = '', saveMsgT = null, cloudDirty = false;
+let cloudPin = (() => { try{ return localStorage.getItem(PINKEY) || ''; }catch(e){ return ''; } })();
+const hasChanges = () => JSON.stringify(canon()) !== baselineJSON;
+const needsSave = () => !RO && (hasChanges() || cloudDirty || (unlockedFromLink && JSON.stringify(canon()) !== persistedJSON));
+async function cloudCall(payload){
+  const ctl = 'AbortController' in window ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 20000) : 0;
+  try{
+    const res = await fetch(CLOUD_ENDPOINT, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify(Object.assign({kind: 'plan', planKey: 'main', pin: cloudPin}, payload)),
+      signal: ctl ? ctl.signal : undefined
+    });
+    const data = await res.json();
+    if (!data || data.ok !== true) throw new Error(String((data && data.error) || ('HTTP ' + res.status)).slice(0, 120));
+    return data;
+  }finally{ if (timer) clearTimeout(timer); }
+}
+function updateCloudUI(msg){
+  const bar = $('cloudBar'), st = $('cloudStatus'); if (!bar) return;
+  const on = !!cloudPin;
+  bar.classList.toggle('ok', on);
+  $('btnCloudLogin').hidden = on;
+  $('btnCloudPull').hidden = !on;
+  $('btnCloudLogout').hidden = !on;
+  st.textContent = msg || (on ? '☁ Google-таблица подключена' : '☁ Локально (облако не подключено)');
+}
+async function pullFromCloud(interactive){
+  if (!cloudPin) return false;
+  if (interactive && hasChanges() && !confirm('Есть несохранённые изменения. Загрузить версию из Google-таблицы и сбросить текущие правки?')) return false;
+  updateCloudUI('☁ Загружаю из таблицы…');
+  try{
+    const res = await cloudCall({op: 'load'});
+    if (res.data){
+      adopt(res.data);
+      const j = JSON.stringify(canon());
+      try{ localStorage.setItem(LSKEY, j); }catch(e){}
+      persistedJSON = j; baselineJSON = j; unlockedFromLink = false; cloudDirty = false;
+      refreshAll(); updateSaveUI(interactive ? 'Загружено из таблицы ✓' : undefined);
+    } else if (interactive){
+      updateSaveUI('В таблице пока пусто — нажмите «Сохранить»');
+      cloudDirty = true; updateSaveUI();
+    }
+    updateCloudUI('☁ Google-таблица подключена');
+    return true;
+  }catch(err){
+    const m = err && err.message ? err.message : 'нет связи';
+    updateCloudUI('☁ Ошибка: ' + m);
+    if (interactive) updateSaveUI('Облако: ' + m);
+    return false;
+  }
+}
+function updateSaveUI(flashText){
+  const bar = $('saveBar'), st = $('saveStatus'), bSave = $('btnSave'), bRev = $('btnRevert');
+  if (!bar) return;
+  const dirty = hasChanges(), canSave = needsSave();
+  bar.classList.toggle('dirty', canSave);
+  bSave.disabled = !canSave || writing;
+  bRev.disabled = !dirty || writing;
+  if (flashText){
+    st.textContent = flashText;
+    clearTimeout(saveMsgT);
+    saveMsgT = setTimeout(() => updateSaveUI(), 3000);
+    return;
+  }
+  st.textContent = dirty ? 'Есть несохранённые изменения'
+    : (cloudDirty ? 'Не отправлено в Google-таблицу'
+    : (canSave ? 'Снимок не сохранён в браузере' : 'Все изменения сохранены'));
+}
+// Изменения держатся в памяти до явного нажатия кнопки «Сохранить»
 function save(){
-  if (RO && !INAPP || VIEW) return;
-  try{ localStorage.setItem(LSKEY, JSON.stringify(canon())); }catch(e){}
-  if (dbDoc && !RO){ clearTimeout(writeT); writeT = setTimeout(flush, 500); }
+  if (RO) return;
+  updateSaveUI();
 }
-async function flush(){
-  writeT = null; if (writing){ again = true; return; }
-  const body = canon(), j = JSON.stringify(body); if (j === lastJSON) return;
-  writing = true;
-  try{ await dbDoc.set(body); lastJSON = j; }catch(e){ if (e && e.code === 'invalid_argument') setRO(true); }
-  writing = false; if (again){ again = false; flush(); }
+async function commitSave(){
+  if (RO || writing) return;
+  const body = canon(), j = JSON.stringify(body);
+  let lsOk = true;
+  try{ localStorage.setItem(LSKEY, j); }catch(e){ lsOk = false; }
+  if (lsOk){
+    persistedJSON = j;
+    baselineJSON = j;
+    unlockedFromLink = false;
+    try{ if (location.hash.startsWith('#p=')) history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  }
+  if (dbDoc && !RO && j !== lastJSON){
+    writing = true;
+    try{ await dbDoc.set(body); lastJSON = j; }catch(e){ if (e && e.code === 'invalid_argument') setRO(true); }
+    writing = false;
+  }
+  if (cloudPin){
+    writing = true;
+    $('btnSave').textContent = 'Сохраняю…';
+    updateSaveUI();
+    try{
+      await cloudCall({op: 'save', data: body});
+      cloudDirty = false;
+      updateCloudUI('☁ Сохранено в Google-таблицу');
+      updateSaveUI('Сохранено в таблицу ✓');
+    }catch(err){
+      cloudDirty = true;
+      const m = err && err.message ? err.message : 'ошибка сети';
+      updateCloudUI('☁ Ошибка сохранения: ' + m);
+      updateSaveUI('Локально сохранено · облако: ' + m);
+    }finally{
+      writing = false;
+      $('btnSave').textContent = 'Сохранить';
+      updateSaveUI();
+    }
+    return;
+  }
+  updateSaveUI(lsOk ? 'Сохранено локально ✓' : 'Не удалось сохранить в браузер');
 }
-function setRO(v){ RO = v; document.body.classList.toggle('ro', v); $('roNote').hidden = !v; closePop(); }
+function revertChanges(){
+  if (RO || !baselineJSON) return;
+  try{ adopt(JSON.parse(baselineJSON)); }catch(e){ return; }
+  refreshAll();
+  updateSaveUI('Изменения отменены');
+}
+function setRO(v){
+  RO = v;
+  document.body.classList.toggle('ro', v);
+  $('roNote').hidden = !v;
+  $('roBar').hidden = !(v && VIEW);
+  closePop();
+  if (!v){ updateCloudUI(); updateSaveUI(); }
+}
+$('btnSave').addEventListener('click', commitSave);
+$('btnRevert').addEventListener('click', revertChanges);
+$('btnUnlock').addEventListener('click', () => {
+  unlockedFromLink = true;
+  baselineJSON = JSON.stringify(canon());
+  setRO(false);
+  syncSeating();
+});
+$('btnCloudLogin').addEventListener('click', () => {
+  $('cloudForm').hidden = false;
+  $('cloudPin').value = '';
+  $('cloudPin').focus();
+});
+$('btnCloudCancel').addEventListener('click', () => { $('cloudForm').hidden = true; });
+$('cloudForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pin = $('cloudPin').value.trim(); if (!pin) return;
+  cloudPin = pin;
+  $('cloudForm').hidden = true;
+  const ok = await pullFromCloud(true);
+  if (ok){ try{ localStorage.setItem(PINKEY, cloudPin); }catch(err){} }
+  else { cloudPin = ''; updateCloudUI('☁ Не подошёл код или скрипт не обновлён'); }
+});
+$('btnCloudPull').addEventListener('click', () => pullFromCloud(true));
+$('btnCloudLogout').addEventListener('click', () => {
+  cloudPin = ''; cloudDirty = false;
+  try{ localStorage.removeItem(PINKEY); }catch(e){}
+  updateCloudUI(); updateSaveUI();
+});
+addEventListener('beforeunload', e => { if (needsSave()){ e.preventDefault(); e.returnValue = ''; } });
 function syncSeating(){
   for (const id of Object.keys(state.seats)) if (!guestById(state.seats[id])) delete state.seats[id];
   const box = $('labels');
@@ -1108,6 +1292,20 @@ $('btnCopy').addEventListener('click', async () => { const inp = $('shareUrl'); 
   try{ await navigator.clipboard.writeText(inp.value); ok = true; }catch(e){ try{ inp.focus(); inp.select(); ok = document.execCommand('copy'); }catch(err){} }
   $('btnCopy').textContent = ok ? 'Скопировано' : 'Выделено — скопируйте'; if (!ok){ inp.focus(); inp.select(); } });
 
+$('btnExport').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(canon(), null, 2)], {type: 'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'seating3d-plan.json';
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('btnImport').addEventListener('click', () => { $('fileImport').value = ''; $('fileImport').click(); });
+$('fileImport').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  try{
+    const d = JSON.parse(await f.text());
+    adopt(d); refreshAll(); save();
+  }catch(err){ updateSaveUI('Не удалось прочитать JSON'); }
+});
+
 // общая база: рассадка одна на все устройства, где открыт этот план
 function refreshAll(){ seatWave('L'); seatWave('R'); applyDecor(); applyFar(); renderPanel(); syncSeating(); renderPop(); setTime(curTime); }
 if (!VIEW && INAPP) (async () => {
@@ -1116,9 +1314,9 @@ if (!VIEW && INAPP) (async () => {
   if (!db) return;
   dbDoc = db.doc('plan/main');
   dbDoc.onSnapshot(snap => {
-    if (!snap.exists || snap.metadata.hasPendingWrites || writing || writeT) return;
+    if (!snap.exists || snap.metadata.hasPendingWrites || writing || hasChanges()) return;
     const before = JSON.stringify(canon()); adopt(snap.data()); const now = JSON.stringify(canon()); lastJSON = now;
-    if (now !== before){ try{ localStorage.setItem(LSKEY, now); }catch(e){} refreshAll(); }
+    if (now !== before){ try{ localStorage.setItem(LSKEY, now); }catch(e){} persistedJSON = now; baselineJSON = now; refreshAll(); updateSaveUI(); }
   }, () => {});
 })();
 
@@ -1143,8 +1341,9 @@ function frame(now){
 }
 resize(); seatWave('L'); seatWave('R'); applyDecor(); renderPanel(); setTime(14.75); setView('all', true);
 requestAnimationFrame(frame);
-applyScores(); syncSeating(); if (RO) setRO(true);
-window.__seating = {flyToSeat, setView, state, waveSeats, setTime, sunAt, seatScore, ROUNDS, openPop, closePop, seatReg, addGuest, seatGuest, shareLink, ALL_SEATS};
+applyScores(); syncSeating(); setRO(RO); updateCloudUI(); updateSaveUI();
+if (!VIEW && cloudPin) pullFromCloud(false);
+window.__seating = {flyToSeat, setView, state, waveSeats, setTime, sunAt, seatScore, ROUNDS, openPop, closePop, seatReg, addGuest, seatGuest, shareLink, ALL_SEATS, commitSave, revertChanges, needsSave, pullFromCloud};
 })();
 </script>
 
