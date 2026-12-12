@@ -167,7 +167,7 @@ a{color:var(--wine)}
 .frame > div{position:absolute;inset:0}
 .mf .cap{position:absolute;left:0;right:0;bottom:0;height:30px;font-style:italic;font-size:22px;color:var(--ink)}
 .mf .cap span{position:absolute;left:0;right:0}
-.together{position:absolute;left:50%;top:50%;width:min(330px,78%);max-height:92%;aspect-ratio:4/5;transform:translate(-50%,-50%) scale(.8);opacity:0;will-change:transform,opacity}
+.together{position:absolute;left:50%;top:50%;width:94%;max-width:520px;aspect-ratio:3/2;transform:translate(-50%,-50%) scale(.8);opacity:0;will-change:transform,opacity}
 .progress{width:120px;height:1px;background:var(--line);overflow:hidden}
 .progress i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left;transform:scaleX(0)}
 .mfoot{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted)}
@@ -745,7 +745,7 @@ const RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw56EnELTZAkxYB2v
 const EVENT = new Date('2027-08-22T14:00:00+03:00');
 // Фото: путь к файлу или { src, pos } — pos задаёт, какая часть кадра видна (как object-position).
 // Пусто — заглушка. Детские фото пока временно заменены фото собаки.
-const PHOTOS = { cover:{ src:'img/cover-oval.jpg', pos:'50% 50%' }, kidA:{ src:'img/kid-a.jpg', pos:'50% 50%' }, kidT:{ src:'img/kid-t.jpg', pos:'50% 50%' }, adultA:{ src:'img/adult-a.jpg', pos:'50% 50%' }, adultT:{ src:'img/adult-t.jpg', pos:'50% 50%' }, couple:{ src:'img/couple.jpg', pos:'50% 50%' }, her:['','','','',''], him:['','','',''] };
+const PHOTOS = { cover:{ src:'img/cover-oval.jpg', pos:'50% 50%' }, kidA:{ src:'img/kid-a.jpg', pos:'50% 50%' }, kidT:{ src:'img/kid-t.jpg', pos:'50% 50%' }, adultA:{ src:'img/adult-a.jpg', pos:'50% 50%' }, adultT:{ src:'img/adult-t.jpg', pos:'50% 50%' }, couple:{ src:'img/couple.jpg', pos:'50% 50%' }, her:[{src:'img/her-1.jpg',pos:'50% 18%'},{src:'img/her-2.jpg',pos:'50% 18%'},{src:'img/her-3.jpg',pos:'50% 18%'},{src:'img/her-4.jpg',pos:'50% 18%'},{src:'img/her-5.jpg',pos:'50% 18%'}], him:[{src:'img/him-1.jpg',pos:'50% 18%'},{src:'img/him-2.jpg',pos:'50% 18%'},{src:'img/him-3.jpg',pos:'50% 18%'},{src:'img/him-4.jpg',pos:'50% 18%'}] };
 // Семьи: код из ссылки (сайт/#код) → обращение и кто приглашён.
 // members — одна семья; homes — одна ссылка на несколько семей (в анкете сначала «кто отвечает»);
 // one — приглашение на одного: весь сайт обращается на «ты», g:'f' — для девушки.

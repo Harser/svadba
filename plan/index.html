@@ -88,6 +88,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .roster ol{margin:0;padding:0;list-style:none;columns:2;column-gap:10px;font-size:12.5px}
 .roster li{break-inside:avoid;display:flex;gap:6px;align-items:baseline;padding:2px 5px;border-radius:6px;cursor:pointer}
 .roster li:hover,.roster li.on{background:var(--accent-soft)}
+.roster li.swap-src{background:var(--accent);color:var(--accent-ink)}
+.roster li.swap-src i{color:var(--accent-ink);opacity:.8}
+.roster li.drag-over{outline:1.5px dashed var(--accent);background:var(--accent-soft)}
+.swapbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:10px;
+  background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:500;
+  box-shadow:0 8px 24px rgba(0,0,0,.28);max-width:calc(100% - 24px)}
+.swapbar button{border:1px solid rgba(255,255,255,.45);background:transparent;color:inherit;border-radius:999px;padding:2px 9px;font-size:12px}
 .roster li i{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums;min-width:1.1em;text-align:right;font-size:11.5px}
 .roster li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .roster li.free span{color:var(--muted)}
@@ -95,7 +102,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   background:color-mix(in srgb,var(--label-bg) 76%,transparent);color:var(--label-ink);white-space:nowrap;will-change:transform}
 .pop{position:absolute;z-index:5;width:min(250px,calc(100% - 20px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;
   padding:10px 11px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-size:13px;display:flex;flex-direction:column;gap:7px}
-#found[hidden],.pop[hidden],#shareOut[hidden],#shareBox[hidden],#roNote[hidden],#roBar[hidden],#cloudForm[hidden],#cloudBar[hidden]{display:none}
+#found[hidden],.pop[hidden],#shareOut[hidden],#shareBox[hidden],#roNote[hidden],#roBar[hidden],#cloudForm[hidden],#cloudBar[hidden],#swapBanner[hidden]{display:none}
 .pop .top{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;align-items:center}
 .pop .top button{border:0;background:none;font-size:18px;line-height:1;padding:0 2px;color:var(--muted)}
 .pop .who{font-size:15px;font-weight:500;overflow-wrap:anywhere}
@@ -188,6 +195,9 @@ body.ro #segL button:not([aria-pressed="true"]),body.ro #segR button:not([aria-p
           <p class="orient">По карте шатёр стоит длинной стороной вдоль берега: стена у воды смотрит на юг (азимут 190°), молодожёны сидят спиной к востоку, дальний торец смотрит на запад. Солнце посчитано для 22.08.2027 в этой точке.</p>
           <div class="field">Дальний торец, напротив молодожёнов
             <div class="seg" id="segFar" role="group" aria-label="Дальний торец"><button data-f="solid">Глухой со входом</button><button data-f="glass">Стеклянный</button></div>
+          </div>
+          <div class="field">Стена у воды (от солнца и бликов)
+            <div class="seg" id="segTulle" role="group" aria-label="Тюль на стене у воды"><button data-tl="0">Открытое стекло</button><button data-tl="1">Тюль</button></div>
           </div>
         </div>
       </div>
@@ -289,6 +299,7 @@ body.ro #segL button:not([aria-pressed="true"]),body.ro #segR button:not([aria-p
       <button data-v="decor">Декор вблизи</button>
     </div>
     <div class="tip">Крутить — мышью или пальцем, приближать — колесом или щипком</div>
+    <div class="swapbar" id="swapBanner" hidden><span id="swapText"></span><button type="button" id="btnSwapCancel">Отмена</button></div>
     <div class="fail" id="fail" hidden>Не получилось загрузить 3D. Обновите страницу.</div>
   </section>
 </div>
@@ -319,7 +330,7 @@ const ROUNDS = [
 const COUPLE = {x:0, z:1.3, w:2.0, d:0.8};
 const WATER = 190;                                          // азимут стены у воды: измерен по спутниковому снимку, шатёр на 55.983062, 37.715941
 // state.guests — список гостей [{id, name, note, g}] (g — за какой стол обычно садится), state.seats — {место: id гостя}
-const state = {L:10, R:11, decor:'islands', water:WATER, far:'solid', guests:[], seats:{}};
+const state = {L:10, R:11, decor:'islands', water:WATER, far:'solid', tulle:false, guests:[], seats:{}};
 const LSKEY = 'seating3d.4', PINKEY = 'seating3d.pin', VIEW_URL = 'https://harser.github.io/svadba/plan/';
 const CLOUD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw56EnELTZAkxYB2vZprdiidjOswQCaMu0G-UzCJwM_OZF2rmNgxT5YvHxvRPSmFgzmcQ/exec';
 const SLOTS = ['ao0', 'ao1', 'ao2', 'ao3', 'ao4', 'bi0', 'end', 'bo0', 'bo1', 'bo2', 'bo3', 'ai0'];      // места волнового стола по кругу, от ближнего к молодожёнам края у стены
@@ -329,12 +340,13 @@ function adopt(d){
   if (!d || typeof d !== 'object') return;
   if ([10, 11, 12].includes(d.L)) state.L = d.L; if ([10, 11, 12].includes(d.R)) state.R = d.R;
   if (d.decor === 'garland' || d.decor === 'islands') state.decor = d.decor; if (d.far === 'glass' || d.far === 'solid') state.far = d.far;
+  if (typeof d.tulle === 'boolean') state.tulle = d.tulle;
   if (Array.isArray(d.guests)){ const seen = new Set(); state.guests = d.guests.slice(0, 120).map(g => ({id: clip(g && g.id, 24), name: clip(g && g.name, 40), note: clip(g && g.note, 40), g: clip(g && g.g, 8)}))
     .filter(g => g.id && g.name && !seen.has(g.id) && seen.add(g.id)); }
   if (d.seats && typeof d.seats === 'object'){ const ok = new Set(state.guests.map(g => g.id)), used = new Set(); state.seats = {};
     for (const id of ALL_SEATS){ const gid = d.seats[id]; if (typeof gid === 'string' && ok.has(gid) && !used.has(gid)){ state.seats[id] = gid; used.add(gid); } } }
 }
-const canon = () => ({v:1, L:state.L, R:state.R, decor:state.decor, far:state.far, guests: state.guests.map(g => ({id:g.id, name:g.name, note:g.note, g:g.g})),
+const canon = () => ({v:1, L:state.L, R:state.R, decor:state.decor, far:state.far, tulle:!!state.tulle, guests: state.guests.map(g => ({id:g.id, name:g.name, note:g.note, g:g.g})),
   seats: Object.fromEntries(ALL_SEATS.filter(id => state.seats[id]).map(id => [id, state.seats[id]]))});
 // ссылка для просмотра несёт снимок рассадки прямо в адресе (после #), на сервер он не уходит
 const b64e = str => { let b = ''; for (const c of new TextEncoder().encode(str)) b += String.fromCharCode(c); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -342,7 +354,7 @@ const b64d = str => new TextDecoder().decode(Uint8Array.from(atob(str.replace(/-
 const VIEW = (() => { try{ const h = location.hash; if (!h.startsWith('#p=')) return null; const a = JSON.parse(b64d(h.slice(3)));
   if (!Array.isArray(a) || a[0] !== 1 || !Array.isArray(a[5])) return null; const guests = [], seats = {};
   a[5].slice(0, ALL_SEATS.length).forEach((nm, i) => { if (clip(nm, 40)){ guests.push({id: 's' + i, name: nm}); seats[ALL_SEATS[i]] = 's' + i; } });
-  return {L: a[1], R: a[2], decor: a[3] ? 'garland' : 'islands', far: a[4] ? 'glass' : 'solid', guests, seats}; }catch(e){ return null; } })();
+  return {L: a[1], R: a[2], decor: a[3] ? 'garland' : 'islands', far: a[4] ? 'glass' : 'solid', tulle: !!a[6], guests, seats}; }catch(e){ return null; } })();
 const INAPP = !!(window.claude && typeof window.claude.use === 'function');        // открыто внутри Claude
 let RO = !!VIEW, unlockedFromLink = false;                                         // по ссылке #p= открывается просмотр (можно включить редактирование кнопкой); иначе сразу редактор
 let persistedJSON = '', baselineJSON = '';
@@ -510,8 +522,9 @@ function linerH(x, z){
 }
 const tent = new T.Group(); scene.add(tent);
 mat.liner = new T.MeshStandardMaterial({color: lin(0xE9E3D8), roughness:1, side:T.BackSide, emissive: lin(0xffffff), emissiveIntensity:.3});
-const farSolid = new T.Group(), farGlass = new T.Group();
+const farSolid = new T.Group(), farGlass = new T.Group(), tulleWall = new T.Group();
 mat.pane = new T.MeshStandardMaterial({color: lin(0xCFE3EA), roughness:.05, metalness:0, transparent:true, opacity:.13, side:T.DoubleSide, depthWrite:false});
+mat.tulle = new T.MeshStandardMaterial({color: lin(0xFAF5EC), roughness:.96, metalness:0, transparent:true, opacity:.56, side:T.DoubleSide, emissive: lin(0xFFF3DE), emissiveIntensity:.14, depthWrite:false});
 mat.bulb = new T.MeshBasicMaterial({color:0xffffff});
 (function buildTent(){
   const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -535,6 +548,31 @@ mat.bulb = new T.MeshBasicMaterial({color:0xffffff});
   // панорамные стены: стекло, тонкие импосты, нижний профиль
   const pane = (w, x, z, ry) => { const m = new T.Mesh(new T.PlaneGeometry(w, EAVE), mat.pane); m.position.set(x, EAVE / 2, z); m.rotation.y = ry; m.renderOrder = 2; tent.add(m); };
   pane(20, -5, 10, Math.PI / 2); pane(8.6, 5, 4.3, Math.PI / 2); pane(10, 5, 15, Math.PI / 2);          // справа проём: выход на пирс
+  // полупрозрачный тюль на правой стене у воды (две секции со складками, проём выхода на пирс 8.6..10 открыт)
+  const makeTullePanel = (z0, z1) => {
+    const NZ = Math.max(24, Math.round((z1 - z0) * 10)), NY = 10, pos = [], idx = [];
+    for (let j = 0; j <= NY; j++){
+      const v = j / NY, y = .04 + (EAVE - .06) * v, sway = (1 - v) * (1 - v) * .06;
+      for (let i = 0; i <= NZ; i++){
+        const z = z0 + (z1 - z0) * i / NZ;
+        const fold = Math.sin(z * 16.5) * .048 + Math.sin(z * 7.2) * .018;
+        pos.push(4.92 - sway + fold, y, z);
+      }
+    }
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NZ; i++){
+      const a = j * (NZ + 1) + i, b = a + 1, c = a + NZ + 1, d = c + 1;
+      idx.push(a, b, c, b, d, c);
+    }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const m = new T.Mesh(g, mat.tulle); m.renderOrder = 3; tulleWall.add(m);
+  };
+  makeTullePanel(.08, 8.54);
+  makeTullePanel(10.06, 19.92);
+  // тонкий карниз под тюль у верхнего профиля правой стены
+  const rail = new T.Mesh(new T.CylinderGeometry(.012, .012, 19.85, 8), mat.gold);
+  rail.rotation.x = Math.PI / 2; rail.position.set(4.91, EAVE - .03, 10); tulleWall.add(rail);
+  tulleWall.visible = false;
+  tent.add(tulleWall);
   bar(V(5, 0, 8.6), V(5, EAVE, 8.6), .03); bar(V(5, 2.15, 8.6), V(5, 2.15, 10), .03);
   // за молодожёнами — сплошная деревянная стена: солнце через неё не проходит
   const woodT = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 64; const g = c.getContext('2d');
@@ -592,8 +630,9 @@ const chairProto = (() => {
 function seatScore(x, z, fx, fz){
   const dx = COUPLE.x - x, dz = COUPLE.z - z, d = Math.hypot(dx, dz), cl = v => Math.min(1, Math.max(0, v));
   const th = Math.acos(Math.max(-1, Math.min(1, (fx * dx + fz * dz) / d))) / DEG, gap = 5 - x;
-  const sun = gap < 1.5 ? .3 : gap < 2.2 ? .15 : gap < 2.8 ? .05 : 0;          // солнце в голову / в спину / по ногам
-  const glare = fx > .5 && gap < 4.5 ? .08 : 0;                                  // сидит лицом к бликующей воде
+  const tk = state.tulle ? .3 : 1;                                               // тюль на стене у воды заметно смягчает солнце и блики
+  const sun = (gap < 1.5 ? .3 : gap < 2.2 ? .15 : gap < 2.8 ? .05 : 0) * tk;    // солнце в голову / в спину / по ногам
+  const glare = (fx > .5 && gap < 4.5 ? .08 : 0) * tk;                          // сидит лицом к бликующей воде
   return {score: cl(1 - cl((th - 35) / 105) - .1 * cl((d - 6) / 5) - sun - glare), th, d, sun, glare};
 }
 const scoreHex = t => { const c = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k); return t < .5 ? c(0xD9705E, 0xE6C56C, t * 2) : c(0xE6C56C, 0x7DBE8C, t * 2 - 1); };
@@ -959,7 +998,14 @@ function setTime(h){
   // блик от воды: чем ниже солнце, тем больше света вода отражает (Френель); работает, только когда солнце со стороны воды
   const fromWater = Math.max(0, Math.sin(rel)), fres = .02 + .98 * Math.pow(1 - Math.sin(Math.max(alt, .5) * DEG), 5);
   bounce.position.copy(bounce.target.position).add(tmpV.set(sdir.x, -sdir.y, sdir.z).multiplyScalar(60));
-  bounce.intensity = Math.min(.55, sun.intensity * Math.sqrt(fromWater) * (.1 + 1.6 * fres)); bounce.color.copy(sun.color);
+  const tulleFade = state.tulle ? .25 : 1;
+  bounce.intensity = Math.min(.55, sun.intensity * Math.sqrt(fromWater) * (.1 + 1.6 * fres)) * tulleFade; bounce.color.copy(sun.color);
+  // при солнце со стороны воды тюль мягко светится на просвет и смягчает прямой луч
+  if (state.tulle){
+    mat.tulle.emissive.copy(mixc(0xFFE3B8, 0xFFFBF2, day * (1 - .45 * gold)));
+    mat.tulle.emissiveIntensity = .12 + .52 * sun.intensity * Math.sqrt(fromWater) + .12 * lamp;
+    if (fromWater > .25) sun.intensity *= (1 - .28 * fromWater);
+  }
   mat.liner.emissive.copy(mixc(0xFFD9A8, 0xFFFFFF, day)); mat.liner.emissiveIntensity = .46 * day * (1 - .3 * gold) + .24 * lamp * (1 - day * .6);
   mat.bulb.color.copy(mixc(0xEDE6D8, 0xFFE2B0, lamp));
   mat.flame.emissiveIntensity = .6 + .9 * lamp;
@@ -983,7 +1029,9 @@ function setTime(h){
   const sn = Math.sin(rel), cs = Math.cos(rel), reach = (Math.min(10, EAVE / Math.tan(Math.max(alt, 1) * DEG) * Math.abs(sn))).toFixed(1).replace('.', ',');
   let txt;
   if (alt <= .5) txt = alt > -6 ? `Солнце село в ${hhmm(SUNSET)}. Сумерки, в шатре горят лампы` : `Темно. Шатёр светится изнутри, закат был в ${hhmm(SUNSET)}`;
-  else if (sn > .3) txt = `Солнце ${Math.round(alt)}°, светит через стену у воды: полоса света на ${reach} м от стекла` + (alt > 3 ? ', вода бликует прямо в окна' : '');
+  else if (sn > .3) txt = state.tulle
+    ? `Солнце ${Math.round(alt)}°, тюль на стене у воды рассеивает прямые лучи и глушит блики (в шатре мягкий свет)`
+    : `Солнце ${Math.round(alt)}°, светит через стену у воды: полоса света на ${reach} м от стекла` + (alt > 3 ? ', вода бликует прямо в окна' : '');
   else if (sn < -.3) txt = `Солнце ${Math.round(alt)}°, светит через стену у деревьев: полоса света до ${reach} м от стекла, если не закроют деревья`;
   else if (cs > 0) txt = `Солнце ${Math.round(alt)}°, стоит за деревянной стеной: прямых лучей в шатре почти нет`;
   else txt = `Солнце ${Math.round(alt)}° на западе, светит вдоль шатра со стороны дальнего торца: ` + (state.far === 'glass' ? 'через стеклянный торец лучи идут через весь зал, молодожёнам в лицо' : 'торец глухой, луч проходит только в дверь');
@@ -1004,7 +1052,21 @@ const applyFar = () => { farSolid.visible = state.far !== 'glass'; farGlass.visi
   document.querySelectorAll('#segFar button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === state.far))); };
 $('segFar').addEventListener('click', e => { const b = e.target.closest('button[data-f]'); if (!b) return;
   state.far = b.dataset.f; try{ save(); }catch(err){} applyFar(); setTime(curTime); });
-applyFar();
+const applyTulle = () => {
+  tulleWall.visible = !!state.tulle;
+  document.querySelectorAll('#segTulle button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.tl === '1') === !!state.tulle)));
+  // пересчитываем оценки мест (солнце/блики у воды)
+  for (const t of ROUNDS) t.scores = [];
+  for (const sr of seatReg.values()){
+    sr.st = seatScore(sr.x, sr.z, sr.fx, sr.fz);
+    sr.obj.userData.seat = sr.st;
+    const rt = ROUNDS.find(r => r.key === sr.table); if (rt) rt.scores.push(sr.st);
+  }
+  applyScores();
+};
+$('segTulle').addEventListener('click', e => { const b = e.target.closest('button[data-tl]'); if (!b) return;
+  state.tulle = b.dataset.tl === '1'; try{ save(); }catch(err){} applyTulle(); renderPanel(); setTime(curTime); });
+applyFar(); applyTulle();
 
 // ---------- рассадка по именам ----------
 const TABLES = [{key:'par', title:'Родители'}, {key:'grand', title:'Бабушки и дедушки'}, {key:'L', title:'Гости Тани'}, {key:'R', title:'Гости Лёши'}];
@@ -1177,10 +1239,11 @@ function syncSeating(){
   for (const id of seatReg.keys()){ const g = guestById(state.seats[id]); if (!g) continue;
     let el = nameEls.get(id); if (!el){ el = document.createElement('div'); el.className = 'gn'; box.appendChild(el); nameEls.set(id, el); }
     if (el.textContent !== g.name){ el.textContent = g.name; el.style.display = ''; el._w = el.offsetWidth; } }
-  // списки по столам
+  // списки по столам (поддержка обмена по клику и перетаскивания мышью)
   $('rosters').innerHTML = TABLES.map(t => { const ids = tableSeats(t.key), n = ids.filter(id => state.seats[id]).length;
     return `<div class="roster"><h3>${t.title}<small>${n} из ${ids.length}</small></h3><ol>` + ids.map((id, i) => { const g = guestById(state.seats[id]);
-      return `<li data-seat="${id}" class="${g ? '' : 'free'}${id === popSeat ? ' on' : ''}"><i>${i + 1}</i><span>${g ? esc(g.name) : '—'}</span></li>`; }).join('') + '</ol></div>'; }).join('');
+      const cls = [g ? '' : 'free', id === popSeat ? 'on' : '', id === swapFrom ? 'swap-src' : ''].filter(Boolean).join(' ');
+      return `<li data-seat="${id}" class="${cls}"${!RO && g ? ' draggable="true" title="Клик — открыть · перетащи на другое место для обмена"' : ''}><i>${i + 1}</i><span>${g ? esc(g.name) : '—'}</span></li>`; }).join('') + '</ol></div>'; }).join('');
   const sat = seatedIds(), free = state.guests.filter(g => !sat.has(g.id));
   $('unseated').textContent = state.guests.length ? (free.length ? `Не рассажены (${free.length}): ` + free.map(g => g.name).join(', ') : 'Все гости из списка рассажены') : (RO ? (INAPP ? '' : 'Имена появятся, если открыть ссылку целиком, вместе с частью после #') : 'Список гостей пуст: добавьте имена ниже или прямо у стула');
   $('pool').innerHTML = state.guests.map(g => `<button type="button" class="chipb" data-del="${esc(g.id)}" title="Убрать из списка">${esc(g.name)}${g.note ? `<small>${esc(g.note)}</small>` : ''}<b>×</b></button>`).join('');
@@ -1233,12 +1296,45 @@ $('find').addEventListener('input', renderFound);
 $('find').addEventListener('keydown', e => { if (e.key === 'Enter'){ const b = $('found').querySelector('button[data-seat]'); if (b){ flyToSeat(b.dataset.seat); e.target.blur(); } } });
 $('found').addEventListener('click', e => { const b = e.target.closest('button[data-seat]'); if (b) flyToSeat(b.dataset.seat); });
 
-// окно у стула
-let popSeat = null, popXY = [0, 0];
+// окно у стула + обмен местами в 1 клик (Swap)
+let popSeat = null, popXY = [0, 0], swapFrom = null;
 const selRing = new T.Mesh(new T.RingGeometry(.33, .385, 40), new T.MeshBasicMaterial({color: 0x6E1F2B, transparent:true, opacity:.85, side:T.DoubleSide}));
 selRing.rotation.x = -Math.PI / 2; selRing.visible = false; scene.add(selRing);
-function openPop(id, x, y){ const sr = seatReg.get(id); if (!sr) return; popSeat = id; if (x !== undefined) popXY = [x, y];
-  selRing.position.set(sr.x, .03, sr.z); selRing.visible = true; renderPop(); syncSeating(); }
+const swapRing = new T.Mesh(new T.RingGeometry(.37, .43, 40), new T.MeshBasicMaterial({color: 0xB08D3E, transparent:true, opacity:.92, side:T.DoubleSide}));
+swapRing.rotation.x = -Math.PI / 2; swapRing.visible = false; scene.add(swapRing);
+function startSwap(seatId){
+  if (RO) return;
+  const sr = seatReg.get(seatId), g = guestById(state.seats[seatId]);
+  if (!sr || !g) return;
+  closePop();
+  swapFrom = seatId;
+  swapRing.position.set(sr.x, .035, sr.z); swapRing.visible = true;
+  $('swapText').textContent = `Обмен: нажмите на второй стул или имя в списке (меняем ${g.name})`;
+  $('swapBanner').hidden = false;
+  syncSeating();
+}
+function cancelSwap(){
+  if (!swapFrom) return;
+  swapFrom = null; swapRing.visible = false; $('swapBanner').hidden = true;
+  syncSeating();
+}
+function swapSeats(a, b){
+  if (RO || !a || !b || a === b || !seatReg.has(a) || !seatReg.has(b)){ cancelSwap(); return; }
+  const ga = state.seats[a], gb = state.seats[b];
+  if (!ga && !gb){ cancelSwap(); return; }
+  if (gb) state.seats[a] = gb; else delete state.seats[a];
+  if (ga) state.seats[b] = ga; else delete state.seats[b];
+  swapFrom = null; swapRing.visible = false; $('swapBanner').hidden = true;
+  save(); syncSeating();
+  const sr = seatReg.get(b);
+  if (sr){ selRing.position.set(sr.x, .03, sr.z); selRing.visible = true; touch(); }
+}
+$('btnSwapCancel').addEventListener('click', cancelSwap);
+function openPop(id, x, y){
+  if (swapFrom){ swapSeats(swapFrom, id); return; }
+  const sr = seatReg.get(id); if (!sr) return; popSeat = id; if (x !== undefined) popXY = [x, y];
+  selRing.position.set(sr.x, .03, sr.z); selRing.visible = true; renderPop(); syncSeating();
+}
 function closePop(){ selRing.visible = false; touch(); if (!popSeat) return; popSeat = null; $('pop').hidden = true; syncSeating(); }
 function renderPop(){
   const pop = $('pop'), sr = seatReg.get(popSeat); if (!sr){ pop.hidden = true; selRing.visible = false; popSeat = null; return; }
@@ -1249,7 +1345,7 @@ function renderPop(){
     <div class="meta">${g && g.note ? esc(g.note) + ' · ' : ''}до молодожёнов ${sr.st.d.toFixed(0)} м, поворот к ним ${Math.round(sr.st.th)}°</div>` +
     (RO ? '' : (free.length ? `<div class="list">` + free.map(q => `<button type="button" class="chipb${q.g === sr.table ? ' mine' : ''}" data-g="${esc(q.id)}">${esc(q.name)}${q.note ? `<small>${esc(q.note)}</small>` : ''}</button>`).join('') + '</div>' : '') +
       `<form class="addrow" data-a="add"><input placeholder="Новое имя" maxlength="40" autocomplete="off" aria-label="Новое имя"><button class="btn">Посадить</button></form>`) +
-    `<div class="acts"><button type="button" class="btn" data-a="view">Вид с места</button>${!RO && g ? '<button type="button" class="btn" data-a="free">Освободить</button>' : ''}</div>`;
+    `<div class="acts">${!RO && g ? '<button type="button" class="btn primary" data-a="swap">Поменять местами</button>' : ''}<button type="button" class="btn" data-a="view">Вид с места</button>${!RO && g ? '<button type="button" class="btn" data-a="free">Освободить</button>' : ''}</div>`;
   pop.hidden = false;
   const W = stage.clientWidth, H = stage.clientHeight, pw = pop.offsetWidth, ph = pop.offsetHeight;
   pop.style.left = Math.max(10, Math.min(W - pw - 10, popXY[0] + 14)) + 'px'; pop.style.top = Math.max(10, Math.min(H - ph - 10, popXY[1] - 30)) + 'px';
@@ -1259,6 +1355,7 @@ $('pop').addEventListener('click', e => {
   if (b.dataset.g){ if (!RO) seatGuest(popSeat, b.dataset.g); return; }
   const a = b.dataset.a;
   if (a === 'close') closePop();
+  else if (a === 'swap' && !RO){ startSwap(popSeat); }
   else if (a === 'free' && !RO){ delete state.seats[popSeat]; save(); syncSeating(); renderPop(); }
   else if (a === 'view'){ const sr = seatReg.get(popSeat); closePop();
     document.querySelectorAll('#views button').forEach(q => q.setAttribute('aria-pressed', 'false'));
@@ -1268,11 +1365,34 @@ $('pop').addEventListener('click', e => {
 $('pop').addEventListener('submit', e => { e.preventDefault(); if (RO) return; const inp = e.target.querySelector('input'), sr = seatReg.get(popSeat); if (!sr) return;
   const g = addGuest(inp.value, sr.table); if (g) seatGuest(popSeat, g.id); });
 $('rosters').addEventListener('click', e => { const li = e.target.closest('li[data-seat]'); if (!li) return; const sr = seatReg.get(li.dataset.seat); if (!sr) return;
+  if (swapFrom){ swapSeats(swapFrom, sr.id); return; }
   const v = new T.Vector3(sr.x, .9, sr.z).project(camera); openPop(sr.id, (v.x + 1) / 2 * stage.clientWidth, (1 - v.y) / 2 * stage.clientHeight); });
+// перетаскивание мышью в списках столов для мгновенного обмена местами
+let dragSeat = null;
+$('rosters').addEventListener('dragstart', e => {
+  const li = e.target.closest('li[data-seat]'); if (!li || RO || !state.seats[li.dataset.seat]){ e.preventDefault(); return; }
+  dragSeat = li.dataset.seat; e.dataTransfer.effectAllowed = 'move'; try{ e.dataTransfer.setData('text/plain', dragSeat); }catch(_){}
+});
+$('rosters').addEventListener('dragover', e => {
+  if (!dragSeat || RO) return;
+  const li = e.target.closest('li[data-seat]'); if (!li) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+  $('rosters').querySelectorAll('li.drag-over').forEach(x => { if (x !== li) x.classList.remove('drag-over'); });
+  if (li.dataset.seat !== dragSeat) li.classList.add('drag-over');
+});
+$('rosters').addEventListener('dragleave', e => { const li = e.target.closest('li[data-seat]'); if (li) li.classList.remove('drag-over'); });
+$('rosters').addEventListener('drop', e => {
+  if (!dragSeat || RO) return;
+  const li = e.target.closest('li[data-seat]');
+  $('rosters').querySelectorAll('li.drag-over').forEach(x => x.classList.remove('drag-over'));
+  const from = dragSeat; dragSeat = null;
+  if (li && li.dataset.seat && li.dataset.seat !== from){ e.preventDefault(); closePop(); swapSeats(from, li.dataset.seat); }
+});
+$('rosters').addEventListener('dragend', () => { dragSeat = null; $('rosters').querySelectorAll('li.drag-over').forEach(x => x.classList.remove('drag-over')); });
 $('pool').addEventListener('click', e => { const b = e.target.closest('button[data-del]'); if (!b || RO) return; state.guests = state.guests.filter(g => g.id !== b.dataset.del); save(); syncSeating(); renderPop(); });
 $('poolAdd').addEventListener('submit', e => { e.preventDefault(); if (RO) return; if (addGuest($('poolName').value, '')){ $('poolName').value = ''; save(); syncSeating(); renderPop(); } });
 $('ckNames').addEventListener('change', () => touch());
-addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
+addEventListener('keydown', e => { if (e.key === 'Escape'){ cancelSwap(); closePop(); } });
 // нажатие на стул (а не вращение сцены): короткое касание без сдвига
 const ray = new T.Raycaster(), ndc = new T.Vector2(); let downAt = null;
 canvas.addEventListener('pointerdown', e => { downAt = {x: e.clientX, y: e.clientY, t: performance.now()}; });
@@ -1285,7 +1405,7 @@ canvas.addEventListener('pointerup', e => {
 
 // ссылка для просмотра
 function shareLink(){ const names = ALL_SEATS.map(id => { const g = seatReg.has(id) && guestById(state.seats[id]); return g ? g.name : ''; });
-  return VIEW_URL + '#p=' + b64e(JSON.stringify([1, state.L, state.R, state.decor === 'garland' ? 1 : 0, state.far === 'glass' ? 1 : 0, names])); }
+  return VIEW_URL + '#p=' + b64e(JSON.stringify([1, state.L, state.R, state.decor === 'garland' ? 1 : 0, state.far === 'glass' ? 1 : 0, names, state.tulle ? 1 : 0])); }
 if (VIEW_URL) $('shareBox').hidden = false;
 $('btnShare').addEventListener('click', () => { $('shareUrl').value = shareLink(); $('shareOut').hidden = false; $('btnCopy').textContent = 'Скопировать'; });
 $('btnCopy').addEventListener('click', async () => { const inp = $('shareUrl'); let ok = false;
@@ -1307,7 +1427,7 @@ $('fileImport').addEventListener('change', async e => {
 });
 
 // общая база: рассадка одна на все устройства, где открыт этот план
-function refreshAll(){ seatWave('L'); seatWave('R'); applyDecor(); applyFar(); renderPanel(); syncSeating(); renderPop(); setTime(curTime); }
+function refreshAll(){ cancelSwap(); seatWave('L'); seatWave('R'); applyDecor(); applyFar(); applyTulle(); renderPanel(); syncSeating(); renderPop(); setTime(curTime); }
 if (!VIEW && INAPP) (async () => {
   let db = null, user = null; try{ [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); }catch(e){}
   if (user){ try{ if (await user.can('data.write') === false) setRO(true); }catch(e){} }
@@ -1343,7 +1463,7 @@ resize(); seatWave('L'); seatWave('R'); applyDecor(); renderPanel(); setTime(14.
 requestAnimationFrame(frame);
 applyScores(); syncSeating(); setRO(RO); updateCloudUI(); updateSaveUI();
 if (!VIEW && cloudPin) pullFromCloud(false);
-window.__seating = {flyToSeat, setView, state, waveSeats, setTime, sunAt, seatScore, ROUNDS, openPop, closePop, seatReg, addGuest, seatGuest, shareLink, ALL_SEATS, commitSave, revertChanges, needsSave, pullFromCloud};
+window.__seating = {flyToSeat, setView, state, waveSeats, setTime, sunAt, seatScore, ROUNDS, openPop, closePop, seatReg, addGuest, seatGuest, swapSeats, startSwap, cancelSwap, shareLink, ALL_SEATS, commitSave, revertChanges, needsSave, pullFromCloud};
 })();
 </script>
 
