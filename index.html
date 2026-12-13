@@ -167,7 +167,7 @@ a{color:var(--wine)}
 .frame > div{position:absolute;inset:0}
 .mf .cap{position:absolute;left:0;right:0;bottom:0;height:30px;font-style:italic;font-size:22px;color:var(--ink)}
 .mf .cap span{position:absolute;left:0;right:0}
-.together{position:absolute;left:50%;top:50%;width:94%;max-width:520px;aspect-ratio:3/2;transform:translate(-50%,-50%) scale(.8);opacity:0;will-change:transform,opacity}
+#together.together{position:absolute;left:50%;top:50%;width:min(520px,94%,calc(58svh * 1.5));height:auto;max-height:none;aspect-ratio:3/2;transform:translate(-50%,-50%) scale(.8);opacity:0;will-change:transform,opacity}
 .progress{width:120px;height:1px;background:var(--line);overflow:hidden}
 .progress i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left;transform:scaleX(0)}
 .mfoot{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted)}
@@ -200,12 +200,13 @@ a{color:var(--wine)}
 .timeline{list-style:none;margin:24px auto 0;padding:0;position:relative;max-width:420px}
 .timeline .rail,.timeline .fill{position:absolute;left:84px;top:16px;bottom:16px;width:1px}
 .timeline .rail{background:var(--line)}
-.timeline .fill{background:var(--gold);transform-origin:top;transform:scaleY(0);transition:transform .85s cubic-bezier(.22,.72,.2,1)}
+.timeline .fill{background:var(--gold);transform-origin:top;transform:scaleY(0);transition:transform .9s var(--ease)}
+.timeline.revealed .fill{transform:scaleY(1)}
 .timeline li{display:grid;grid-template-columns:66px 1fr;gap:36px;padding:11px 0;position:relative;align-items:center}
-.timeline li.pre{transform:translateY(22px);filter:blur(4px)}
-.timeline li.in{transition:opacity 2.2s cubic-bezier(.16,.84,.28,1) var(--d,0s),transform 2.3s cubic-bezier(.16,.84,.28,1) var(--d,0s),filter 2.1s cubic-bezier(.16,.84,.28,1) var(--d,0s)}
-.timeline li::before{content:"";position:absolute;left:80px;top:50%;width:9px;height:9px;margin-top:-4.5px;transform:rotate(45deg);background:var(--bg);border:1px solid var(--line);transition:all 1.3s cubic-bezier(.16,.84,.28,1)}
-.timeline li.on::before{border-color:var(--wine);background:var(--wine);box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--gold)}
+.timeline li.pre{transform:translateY(14px);filter:blur(2px)}
+.timeline li.in{transition:opacity .55s var(--ease) var(--d,0s),transform .6s var(--ease) var(--d,0s),filter .45s var(--ease) var(--d,0s)}
+.timeline li::before{content:"";position:absolute;left:80px;top:50%;width:9px;height:9px;margin-top:-4.5px;transform:rotate(45deg);background:var(--bg);border:1px solid var(--line);transition:background-color .45s var(--ease) var(--d,0s),border-color .45s var(--ease) var(--d,0s),box-shadow .45s var(--ease) var(--d,0s)}
+.timeline li.in::before,.timeline li.on::before{border-color:var(--wine);background:var(--wine);box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--gold)}
 .timeline time{font-family:var(--f-display);font-size:22px;color:var(--forest);font-variant-numeric:lining-nums tabular-nums;text-align:right;letter-spacing:.04em}
 .timeline strong{font-weight:500;font-size:21px}
 
@@ -551,11 +552,11 @@ footer .bye{font-family:var(--f-script);font-size:clamp(50px,14vw,68px);letter-s
       <div class="center"><div class="eyebrow" data-reveal>22 августа</div><h2 data-reveal>Программа дня</h2></div>
       <ol class="timeline" id="timeline">
         <span class="rail" aria-hidden="true"></span><span class="fill" id="tlFill" aria-hidden="true"></span>
-        <li style="--d:.2s"><time>14:00</time><strong>Сбор гостей и фуршет</strong></li>
-        <li style="--d:.75s"><time>14:45</time><strong>Выездная церемония</strong></li>
-        <li style="--d:1.3s"><time>15:30</time><strong>Праздничный банкет</strong></li>
-        <li style="--d:1.85s"><time>20:30</time><strong>Завершение банкета<br>Начало дискотеки</strong></li>
-        <li style="--d:2.4s"><time>22:00</time><strong>Завершение вечера</strong></li>
+        <li style="--d:0s"><time>14:00</time><strong>Сбор гостей и фуршет</strong></li>
+        <li style="--d:.14s"><time>14:45</time><strong>Выездная церемония</strong></li>
+        <li style="--d:.28s"><time>15:30</time><strong>Праздничный банкет</strong></li>
+        <li style="--d:.42s"><time>20:30</time><strong>Завершение банкета<br>Начало дискотеки</strong></li>
+        <li style="--d:.56s"><time>22:00</time><strong>Завершение вечера</strong></li>
       </ol>
     </div>
   </section>
@@ -745,7 +746,7 @@ const RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw56EnELTZAkxYB2v
 const EVENT = new Date('2027-08-22T14:00:00+03:00');
 // Фото: путь к файлу или { src, pos } — pos задаёт, какая часть кадра видна (как object-position).
 // Пусто — заглушка. Детские фото пока временно заменены фото собаки.
-const PHOTOS = { cover:{ src:'img/cover-oval.jpg', pos:'50% 50%' }, kidA:{ src:'img/kid-a.jpg', pos:'50% 50%' }, kidT:{ src:'img/kid-t.jpg', pos:'50% 50%' }, adultA:{ src:'img/adult-a.jpg', pos:'50% 50%' }, adultT:{ src:'img/adult-t.jpg', pos:'50% 50%' }, couple:{ src:'img/couple.jpg', pos:'50% 50%' }, her:[{src:'img/her-1.jpg',pos:'50% 18%'},{src:'img/her-2.jpg',pos:'50% 18%'},{src:'img/her-3.jpg',pos:'50% 18%'},{src:'img/her-4.jpg',pos:'50% 18%'},{src:'img/her-5.jpg',pos:'50% 18%'}], him:[{src:'img/him-1.jpg',pos:'50% 18%'},{src:'img/him-2.jpg',pos:'50% 18%'},{src:'img/him-3.jpg',pos:'50% 18%'},{src:'img/him-4.jpg',pos:'50% 18%'}] };
+const PHOTOS = { cover:{ src:'img/cover-oval.jpg', pos:'50% 50%' }, kidA:{ src:'img/kid-a.jpg', pos:'50% 50%' }, kidT:{ src:'img/kid-t.jpg', pos:'50% 50%' }, adultA:{ src:'img/adult-a.jpg', pos:'50% 50%' }, adultT:{ src:'img/adult-t.jpg', pos:'50% 50%' }, couple:{ src:'img/couple.jpg?v=3', pos:'35% 40%' }, her:[{src:'img/her-1.jpg',pos:'50% 18%'},{src:'img/her-2.jpg',pos:'50% 18%'},{src:'img/her-3.jpg',pos:'50% 18%'},{src:'img/her-4.jpg',pos:'50% 18%'},{src:'img/her-5.jpg',pos:'50% 18%'}], him:[{src:'img/him-1.jpg',pos:'50% 18%'},{src:'img/him-2.jpg',pos:'50% 18%'},{src:'img/him-3.jpg',pos:'50% 18%'},{src:'img/him-4.jpg',pos:'50% 18%'}] };
 // Семьи: код из ссылки (сайт/#код) → обращение и кто приглашён.
 // members — одна семья; homes — одна ссылка на несколько семей (в анкете сначала «кто отвечает»);
 // one — приглашение на одного: весь сайт обращается на «ты», g:'f' — для девушки.
@@ -792,36 +793,39 @@ photo($('couplePic'), PHOTOS.couple, 'Ваше общее фото', 'couple');
 })();
 
 // ---------- появление при прокрутке ----------
+function revealTimeline(tlEl){
+  tlEl.classList.add('revealed');
+  tlEl.querySelectorAll('li').forEach(li => { li.classList.add('in', 'on'); li.classList.remove('pre'); });
+}
 const io = (!RM && 'IntersectionObserver' in window) ? new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting){
-    if (e.target.id === 'timeline'){
-      e.target.querySelectorAll('li').forEach(li => { li.classList.add('in'); li.classList.remove('pre'); });
-    } else {
-      e.target.classList.add('in'); e.target.classList.remove('pre');
-    }
+    if (e.target.id === 'timeline') revealTimeline(e.target);
+    else { e.target.classList.add('in'); e.target.classList.remove('pre'); }
     io.unobserve(e.target);
   }
 }), {rootMargin:'0px 0px -8% 0px', threshold:.12}) : null;
 const ioTl = (!RM && 'IntersectionObserver' in window) ? new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting){
-    e.target.querySelectorAll('li').forEach(li => { li.classList.add('in'); li.classList.remove('pre'); });
+    revealTimeline(e.target);
     ioTl.unobserve(e.target);
   }
-}), {rootMargin:'0px 0px -15% 0px', threshold:.35}) : null;
+}), {rootMargin:'0px 0px -4% 0px', threshold:.1}) : null;
 function initReveal(root){
-  if (!io) return;
+  const tlEl = root.querySelector('#timeline');
+  if (!io){
+    if (tlEl) revealTimeline(tlEl);
+    return;
+  }
   const vh = innerHeight;
   root.querySelectorAll('[data-reveal]').forEach(el => {
     el.classList.add('pre');
     if (el.getBoundingClientRect().top > vh * .92) io.observe(el);
     else requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('in'); el.classList.remove('pre'); }));
   });
-  const tlEl = root.querySelector('#timeline');
   if (tlEl && ioTl){
-    const items = tlEl.querySelectorAll('li');
-    items.forEach(li => li.classList.add('pre'));
-    if (tlEl.getBoundingClientRect().top > vh * .8) ioTl.observe(tlEl);
-    else requestAnimationFrame(() => requestAnimationFrame(() => items.forEach(li => { li.classList.add('in'); li.classList.remove('pre'); })));
+    tlEl.querySelectorAll('li').forEach(li => li.classList.add('pre'));
+    if (tlEl.getBoundingClientRect().top > vh * .94) ioTl.observe(tlEl);
+    else requestAnimationFrame(() => requestAnimationFrame(() => revealTimeline(tlEl)));
   }
 }
 initReveal($('cover'));
@@ -884,7 +888,6 @@ function scene(p){
 if (RM) scene(1);
 
 const coverInner = $('coverPhoto'), cover = $('cover'), foot = $('foot'), greet = $('hello'), dusk = $('dusk');
-const tl = $('timeline'), tlFill = $('tlFill'), tlItems = [...tl.querySelectorAll('li')];
 let ticking = false;
 function frame(){
   ticking = false;
@@ -898,9 +901,6 @@ function frame(){
     const r = morph.getBoundingClientRect();
     if (r.bottom > 0 && r.top < vh) scene(clamp((M.T - r.top - M.P) / M.D));
   }
-  const tr = tl.getBoundingClientRect(), line = vh * .7;
-  tlFill.style.transform = `scaleY(${RM ? 1 : clamp((line - tr.top) / tr.height)})`;
-  tlItems.forEach(li => li.classList.toggle('on', RM || li.getBoundingClientRect().top + 20 < line));
 }
 function onScroll(){ if (!ticking){ ticking = true; requestAnimationFrame(frame); } }
 addEventListener('scroll', onScroll, {passive:true});
