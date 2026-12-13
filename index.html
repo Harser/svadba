@@ -232,24 +232,6 @@ a{color:var(--wine)}
 .sw{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:16px;color:var(--muted)}
 .sw i{width:58px;height:58px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06),0 0 0 4px var(--bg),0 0 0 5px rgba(179,149,102,.55);transition:transform .5s var(--ease)}
 .sw:hover i{transform:translateY(-4px)}
-.tabs{display:inline-flex;border:1px solid var(--gold);padding:3px;margin-top:34px}
-.tabs button{border:0;background:none;padding:9px 20px;font:12px var(--f-display);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:all .3s var(--ease)}
-.tabs button.on{background:var(--forest);color:var(--on-dark)}
-.looks{margin-top:20px;position:relative}
-.track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:8px 0 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.track::-webkit-scrollbar{display:none}
-.look{flex:0 0 68%;max-width:290px;scroll-snap-align:center;aspect-ratio:3/4;border-radius:999px 999px 4px 4px;overflow:hidden;box-shadow:0 0 0 1px var(--gold);transition:transform .5s var(--ease),opacity .5s;transform:scale(.92);opacity:.6}
-.look.cur{transform:none;opacity:1}
-.look:first-child{margin-left:16%}
-.look:last-child{margin-right:16%}
-.carnav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:8px}
-.carnav button{width:38px;height:38px;border:1px solid var(--gold);background:transparent;color:var(--forest);cursor:pointer;display:grid;place-items:center;transform:rotate(45deg);transition:background .25s}
-.carnav button svg{transform:rotate(-45deg)}
-.carnav button:hover:not(:disabled){background:#fff}
-.carnav button:disabled{opacity:.3;cursor:default}
-.dots{display:flex;gap:8px;align-items:center}
-.dots i{width:6px;height:6px;transform:rotate(45deg);background:var(--line);transition:all .3s}
-.dots i.on{background:var(--wine);transform:rotate(45deg) scale(1.4)}
 
 /* ---- details ---- */
 .details{display:grid;gap:14px;margin-top:30px}
@@ -330,16 +312,10 @@ footer .deco{color:var(--gold-light)}
 footer .bye{font-family:var(--f-display);font-size:clamp(32px,9vw,44px);letter-spacing:.04em}
 footer p{color:var(--on-dark-muted);margin:12px 0 0;font-style:italic;font-size:21px}
 
-@media (min-width:760px){
-  .look{flex-basis:44%}
-  .look:first-child{margin-left:28%}
-  .look:last-child{margin-right:28%}
-}
 @media (max-width:380px){ .count b{font-size:28px} .timeline li{grid-template-columns:58px 1fr;gap:30px} .timeline .rail,.timeline .fill{left:73px} .timeline li::before{left:69px} }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .medal .arrow,.mfoot svg,.cal .grid .big::after,.cal .grid .big svg{animation:none}
-  .track{scroll-behavior:auto}
 }
 
 /* ================= КРУЖЕВО (экспериментальная версия) ================= */
@@ -408,7 +384,6 @@ h2{font-weight:500;font-size:clamp(32px,8.6vw,44px);letter-spacing:0;line-height
 /* фото-арки: тонкая нить и ряд «пико» */
 .frame{inset:0 0 38px;box-shadow:0 0 0 1px var(--gold),0 0 0 5px var(--bg);outline:1.6px dotted var(--gold);outline-offset:8px}
 .mf .cap{height:36px;font-family:var(--f-script);font-style:normal;font-size:27px;line-height:36px;color:var(--forest)}
-.look{box-shadow:0 0 0 1px var(--gold);outline:1.6px dotted var(--gold);outline-offset:6px}
 
 /* календарь: «Сохраните дату», месяц каллиграфией, сердце на 22-м */
 .cal{padding:22px 22px 22px;border-color:var(--line);background:#FFFCFA;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg transform=' scale(0.53125)' fill='none' stroke='%23C9A59B' stroke-width='1.41' color='%23C9A59B'%3E%3Cpath pathLength='1' d='M52 0Q60.48 7.96 50.23 13.46'/%3E%3Ccircle cx='58.69' cy='7.73' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M50.23 13.46Q56.36 23.34 45.03 26'/%3E%3Ccircle cx='54.69' cy='22.65' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M45.03 26Q48.39 37.13 36.77 36.77'/%3E%3Ccircle cx='46.97' cy='36.04' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M36.77 36.77Q37.13 48.39 26 45.03'/%3E%3Ccircle cx='36.04' cy='46.97' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M26 45.03Q23.34 56.36 13.46 50.23'/%3E%3Ccircle cx='22.65' cy='54.69' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M13.46 50.23Q7.96 60.48 0 52'/%3E%3Ccircle cx='7.73' cy='58.69' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M44 0A44 44 0 0 1 0 44'/%3E%3Cpath pathLength='1' d='M40 0A40 40 0 0 1 0 40' stroke-width='.6'/%3E%3Ccircle cx='47.5' cy='5.35' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='45.12' cy='15.79' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='40.47' cy='25.43' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='33.8' cy='33.8' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='25.43' cy='40.47' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='15.79' cy='45.12' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='5.35' cy='47.5' r='1.5' stroke-width='.7'/%3E%3Cpath pathLength='1' d='M13.83 2.19Q22.4 8.81 32.59 5.16Q24.02 -1.46 13.83 2.19Z' stroke-width='.8'/%3E%3Cpath pathLength='1' d='M12.47 6.36Q18.58 15.3 29.4 14.98Q23.3 6.04 12.47 6.36Z' stroke-width='.8'/%3E%3Cpath pathLength='1' d='M9.9 9.9Q12.94 20.29 23.33 23.33Q20.29 12.94 9.9 9.9Z' stroke-width='.8'/%3E%3Cpath pathLength='1' d='M6.36 12.47Q6.04 23.3 14.98 29.4Q15.3 18.58 6.36 12.47Z' stroke-width='.8'/%3E%3Cpath pathLength='1' d='M2.19 13.83Q-1.46 24.02 5.16 32.59Q8.81 22.4 2.19 13.83Z' stroke-width='.8'/%3E%3Ccircle cx='28.53' cy='9.27' r='0.9' fill='currentColor' stroke='none'/%3E%3Ccircle cx='24.27' cy='17.63' r='0.9' fill='currentColor' stroke='none'/%3E%3Ccircle cx='17.63' cy='24.27' r='0.9' fill='currentColor' stroke='none'/%3E%3Ccircle cx='9.27' cy='28.53' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M12 0A12 12 0 0 1 0 12'/%3E%3Ccircle cx='5.5' cy='5.5' r='2.2'/%3E%3Cpath pathLength='1' d='M54 0H64M0 54V64' stroke-width='.7'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg transform='translate(34 0) rotate(90) scale(0.53125)' fill='none' stroke='%23C9A59B' stroke-width='1.41' color='%23C9A59B'%3E%3Cpath pathLength='1' d='M52 0Q60.48 7.96 50.23 13.46'/%3E%3Ccircle cx='58.69' cy='7.73' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M50.23 13.46Q56.36 23.34 45.03 26'/%3E%3Ccircle cx='54.69' cy='22.65' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M45.03 26Q48.39 37.13 36.77 36.77'/%3E%3Ccircle cx='46.97' cy='36.04' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M36.77 36.77Q37.13 48.39 26 45.03'/%3E%3Ccircle cx='36.04' cy='46.97' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M26 45.03Q23.34 56.36 13.46 50.23'/%3E%3Ccircle cx='22.65' cy='54.69' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M13.46 50.23Q7.96 60.48 0 52'/%3E%3Ccircle cx='7.73' cy='58.69' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M44 0A44 44 0 0 1 0 44'/%3E%3Cpath pathLength='1' d='M40 0A40 40 0 0 1 0 40' stroke-width='.6'/%3E%3Ccircle cx='47.5' cy='5.35' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='45.12' cy='15.79' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='40.47' cy='25.43' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='33.8' cy='33.8' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='25.43' cy='40.47' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='15.79' cy='45.12' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='5.35' cy='47.5' r='1.5' stroke-width='.7'/%3E%3Cpath pathLength='1' d='M13.83 2.19Q22.4 8.81 32.59 5.16Q24.02 -1.46 13.83 2.19Z' stroke-width='.8'/%3E%3Cpath pathLength='1' d='M12.47 6.36Q18.58 15.3 29.4 14.98Q23.3 6.04 12.47 6.36Z' stroke-width='.8'/%3E%3Cpath pathLength='1' d='M9.9 9.9Q12.94 20.29 23.33 23.33Q20.29 12.94 9.9 9.9Z' stroke-width='.8'/%3E%3Cpath pathLength='1' d='M6.36 12.47Q6.04 23.3 14.98 29.4Q15.3 18.58 6.36 12.47Z' stroke-width='.8'/%3E%3Cpath pathLength='1' d='M2.19 13.83Q-1.46 24.02 5.16 32.59Q8.81 22.4 2.19 13.83Z' stroke-width='.8'/%3E%3Ccircle cx='28.53' cy='9.27' r='0.9' fill='currentColor' stroke='none'/%3E%3Ccircle cx='24.27' cy='17.63' r='0.9' fill='currentColor' stroke='none'/%3E%3Ccircle cx='17.63' cy='24.27' r='0.9' fill='currentColor' stroke='none'/%3E%3Ccircle cx='9.27' cy='28.53' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M12 0A12 12 0 0 1 0 12'/%3E%3Ccircle cx='5.5' cy='5.5' r='2.2'/%3E%3Cpath pathLength='1' d='M54 0H64M0 54V64' stroke-width='.7'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg transform='translate(34 34) rotate(180) scale(0.53125)' fill='none' stroke='%23C9A59B' stroke-width='1.41' color='%23C9A59B'%3E%3Cpath pathLength='1' d='M52 0Q60.48 7.96 50.23 13.46'/%3E%3Ccircle cx='58.69' cy='7.73' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M50.23 13.46Q56.36 23.34 45.03 26'/%3E%3Ccircle cx='54.69' cy='22.65' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M45.03 26Q48.39 37.13 36.77 36.77'/%3E%3Ccircle cx='46.97' cy='36.04' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M36.77 36.77Q37.13 48.39 26 45.03'/%3E%3Ccircle cx='36.04' cy='46.97' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M26 45.03Q23.34 56.36 13.46 50.23'/%3E%3Ccircle cx='22.65' cy='54.69' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M13.46 50.23Q7.96 60.48 0 52'/%3E%3Ccircle cx='7.73' cy='58.69' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M44 0A44 44 0 0 1 0 44'/%3E%3Cpath pathLength='1' d='M40 0A40 40 0 0 1 0 40' stroke-width='.6'/%3E%3Ccircle cx='47.5' cy='5.35' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='45.12' cy='15.79' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='40.47' cy='25.43' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='33.8' cy='33.8' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='25.43' cy='40.47' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='15.79' cy='45.12' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='5.35' cy='47.5' r='1.5' stroke-width='.7'/%3E%3Cpath pathLength='1' d='M13.83 2.19Q22.4 8.81 32.59 5.16Q24.02 -1.46 13.83 2.19Z' stroke-width='.8'/%3E%3Cpath pathLength='1' d='M12.47 6.36Q18.58 15.3 29.4 14.98Q23.3 6.04 12.47 6.36Z' stroke-width='.8'/%3E%3Cpath pathLength='1' d='M9.9 9.9Q12.94 20.29 23.33 23.33Q20.29 12.94 9.9 9.9Z' stroke-width='.8'/%3E%3Cpath pathLength='1' d='M6.36 12.47Q6.04 23.3 14.98 29.4Q15.3 18.58 6.36 12.47Z' stroke-width='.8'/%3E%3Cpath pathLength='1' d='M2.19 13.83Q-1.46 24.02 5.16 32.59Q8.81 22.4 2.19 13.83Z' stroke-width='.8'/%3E%3Ccircle cx='28.53' cy='9.27' r='0.9' fill='currentColor' stroke='none'/%3E%3Ccircle cx='24.27' cy='17.63' r='0.9' fill='currentColor' stroke='none'/%3E%3Ccircle cx='17.63' cy='24.27' r='0.9' fill='currentColor' stroke='none'/%3E%3Ccircle cx='9.27' cy='28.53' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M12 0A12 12 0 0 1 0 12'/%3E%3Ccircle cx='5.5' cy='5.5' r='2.2'/%3E%3Cpath pathLength='1' d='M54 0H64M0 54V64' stroke-width='.7'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg transform='translate(0 34) rotate(270) scale(0.53125)' fill='none' stroke='%23C9A59B' stroke-width='1.41' color='%23C9A59B'%3E%3Cpath pathLength='1' d='M52 0Q60.48 7.96 50.23 13.46'/%3E%3Ccircle cx='58.69' cy='7.73' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M50.23 13.46Q56.36 23.34 45.03 26'/%3E%3Ccircle cx='54.69' cy='22.65' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M45.03 26Q48.39 37.13 36.77 36.77'/%3E%3Ccircle cx='46.97' cy='36.04' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M36.77 36.77Q37.13 48.39 26 45.03'/%3E%3Ccircle cx='36.04' cy='46.97' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M26 45.03Q23.34 56.36 13.46 50.23'/%3E%3Ccircle cx='22.65' cy='54.69' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M13.46 50.23Q7.96 60.48 0 52'/%3E%3Ccircle cx='7.73' cy='58.69' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M44 0A44 44 0 0 1 0 44'/%3E%3Cpath pathLength='1' d='M40 0A40 40 0 0 1 0 40' stroke-width='.6'/%3E%3Ccircle cx='47.5' cy='5.35' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='45.12' cy='15.79' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='40.47' cy='25.43' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='33.8' cy='33.8' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='25.43' cy='40.47' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='15.79' cy='45.12' r='1.5' stroke-width='.7'/%3E%3Ccircle cx='5.35' cy='47.5' r='1.5' stroke-width='.7'/%3E%3Cpath pathLength='1' d='M13.83 2.19Q22.4 8.81 32.59 5.16Q24.02 -1.46 13.83 2.19Z' stroke-width='.8'/%3E%3Cpath pathLength='1' d='M12.47 6.36Q18.58 15.3 29.4 14.98Q23.3 6.04 12.47 6.36Z' stroke-width='.8'/%3E%3Cpath pathLength='1' d='M9.9 9.9Q12.94 20.29 23.33 23.33Q20.29 12.94 9.9 9.9Z' stroke-width='.8'/%3E%3Cpath pathLength='1' d='M6.36 12.47Q6.04 23.3 14.98 29.4Q15.3 18.58 6.36 12.47Z' stroke-width='.8'/%3E%3Cpath pathLength='1' d='M2.19 13.83Q-1.46 24.02 5.16 32.59Q8.81 22.4 2.19 13.83Z' stroke-width='.8'/%3E%3Ccircle cx='28.53' cy='9.27' r='0.9' fill='currentColor' stroke='none'/%3E%3Ccircle cx='24.27' cy='17.63' r='0.9' fill='currentColor' stroke='none'/%3E%3Ccircle cx='17.63' cy='24.27' r='0.9' fill='currentColor' stroke='none'/%3E%3Ccircle cx='9.27' cy='28.53' r='0.9' fill='currentColor' stroke='none'/%3E%3Cpath pathLength='1' d='M12 0A12 12 0 0 1 0 12'/%3E%3Ccircle cx='5.5' cy='5.5' r='2.2'/%3E%3Cpath pathLength='1' d='M54 0H64M0 54V64' stroke-width='.7'/%3E%3C/g%3E%3C/svg%3E");background-position:top 7px left 7px,top 7px right 7px,bottom 7px right 7px,bottom 7px left 7px;background-repeat:no-repeat}
@@ -439,15 +414,9 @@ h2{font-weight:500;font-size:clamp(32px,8.6vw,44px);letter-spacing:0;line-height
 .detail::before{border-color:rgba(195,160,150,.3)}
 .carnote svg{color:var(--gold)}
 
-/* кнопки, вкладки, точки — мягкие и круглые */
+/* кнопки — мягкие и круглые */
 .btn{font:600 15px/1 var(--f-caps);letter-spacing:.16em;text-transform:lowercase;padding-left:calc(22px + .16em)}
 .btn.wine{font-size:17px;padding:18px 20px 18px calc(20px + .16em)}
-.tabs{border-radius:999px;border-color:var(--gold)}
-.tabs button{border-radius:999px;font:600 15px var(--f-caps);letter-spacing:.12em;text-transform:lowercase;padding-left:calc(20px + .12em)}
-.carnav button{border-radius:50%;transform:none}
-.carnav button svg{transform:none}
-.dots i{border-radius:50%;transform:none}
-.dots i.on{transform:scale(1.4)}
 .sw i{box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);outline:1.5px dotted var(--gold);outline-offset:5px}
 
 /* анкета */
@@ -593,16 +562,6 @@ footer .bye{font-family:var(--f-script);font-size:clamp(50px,14vw,68px);letter-s
         <div class="sw" data-reveal="zoom" style="--d:.24s"><i style="background:#D6BF9E"></i>бежевый</div>
         <div class="sw" data-reveal="zoom" style="--d:.3s"><i style="background:#E9CFC8"></i>нежно-розовый</div>
       </div>
-      <div class="tabs" role="tablist" data-reveal>
-        <button type="button" role="tab" class="on" data-look="her" aria-selected="true">Для неё</button>
-        <button type="button" role="tab" data-look="him" aria-selected="false">Для него</button>
-      </div>
-      <div class="looks" data-reveal>
-        <div class="track" id="track" tabindex="0" aria-label="Примеры образов"></div>
-        <div class="carnav"><button type="button" id="prev" aria-label="Предыдущий образ"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-          <div class="dots" id="dots"></div>
-          <button type="button" id="next" aria-label="Следующий образ"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
-      </div>
     </div>
   </section>
 
@@ -746,7 +705,7 @@ const RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw56EnELTZAkxYB2v
 const EVENT = new Date('2027-08-22T14:00:00+03:00');
 // Фото: путь к файлу или { src, pos } — pos задаёт, какая часть кадра видна (как object-position).
 // Пусто — заглушка. Детские фото пока временно заменены фото собаки.
-const PHOTOS = { cover:{ src:'img/cover-oval.jpg', pos:'50% 50%' }, kidA:{ src:'img/kid-a.jpg', pos:'50% 50%' }, kidT:{ src:'img/kid-t.jpg', pos:'50% 50%' }, adultA:{ src:'img/adult-a.jpg', pos:'50% 50%' }, adultT:{ src:'img/adult-t.jpg', pos:'50% 50%' }, couple:{ src:'img/couple.jpg?v=3', pos:'35% 40%' }, her:[{src:'img/her-1.jpg',pos:'50% 18%'},{src:'img/her-2.jpg',pos:'50% 18%'},{src:'img/her-3.jpg',pos:'50% 18%'},{src:'img/her-4.jpg',pos:'50% 18%'},{src:'img/her-5.jpg',pos:'50% 18%'}], him:[{src:'img/him-1.jpg',pos:'50% 18%'},{src:'img/him-2.jpg',pos:'50% 18%'},{src:'img/him-3.jpg',pos:'50% 18%'},{src:'img/him-4.jpg',pos:'50% 18%'}] };
+const PHOTOS = { cover:{ src:'img/cover-oval.jpg', pos:'50% 50%' }, kidA:{ src:'img/kid-a.jpg', pos:'50% 50%' }, kidT:{ src:'img/kid-t.jpg', pos:'50% 50%' }, adultA:{ src:'img/adult-a.jpg', pos:'50% 50%' }, adultT:{ src:'img/adult-t.jpg', pos:'50% 50%' }, couple:{ src:'img/couple.jpg?v=3', pos:'35% 40%' } };
 // Семьи: код из ссылки (сайт/#код) → обращение и кто приглашён.
 // members — одна семья; homes — одна ссылка на несколько семей (в анкете сначала «кто отвечает»);
 // one — приглашение на одного: весь сайт обращается на «ты», g:'f' — для девушки.
@@ -841,7 +800,7 @@ $('openBtn').addEventListener('click', () => {
   const main = $('main'), foot = $('foot');
   setTimeout(() => {
     main.classList.remove('gated'); foot.classList.remove('gated');
-    measure(); initReveal(main); initReveal(foot); renderLooks(); frame();
+    measure(); initReveal(main); initReveal(foot); frame();
     $('hello').scrollIntoView({behavior: RM ? 'auto' : 'smooth'});
   }, RM ? 0 : 450);
 });
@@ -911,47 +870,6 @@ addEventListener('resize', () => {
 });
 measure(); frame();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); frame(); });
-
-// ---------- карусель образов ----------
-let lookKind = 'her';
-const track = $('track');
-function renderLooks(){
-  const list = PHOTOS[lookKind];
-  track.innerHTML = list.map((_, i) => `<div class="look" data-i="${i}"></div>`).join('');
-  track.querySelectorAll('.look').forEach((el, i) => photo(el, list[i], `${lookKind==='her'?'Образ для неё':'Образ для него'} · ${i+1}`, lookKind==='her'?'kid':'couple'));
-  $('dots').innerHTML = list.map(() => '<i></i>').join('');
-  track.scrollLeft = 0; requestAnimationFrame(markCur);
-}
-function curIndex(){
-  const c = track.scrollLeft + track.clientWidth/2; let best = 0, bd = 1e9;
-  track.querySelectorAll('.look').forEach((el, i) => { const d = Math.abs(el.offsetLeft + el.offsetWidth/2 - c); if (d < bd){ bd = d; best = i; } });
-  return best;
-}
-function markCur(){
-  const i = curIndex(), looks = track.querySelectorAll('.look');
-  looks.forEach((el, k) => el.classList.toggle('cur', k === i));
-  $('dots').querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === i));
-  $('prev').disabled = i === 0; $('next').disabled = i === looks.length - 1;
-}
-function go(dir){
-  const looks = track.querySelectorAll('.look'), i = clamp(curIndex() + dir, 0, looks.length - 1), el = looks[i];
-  track.scrollTo({left: el.offsetLeft + el.offsetWidth/2 - track.clientWidth/2, behavior: RM ? 'auto' : 'smooth'});
-}
-let st = 0; track.addEventListener('scroll', () => { cancelAnimationFrame(st); st = requestAnimationFrame(markCur); }, {passive:true});
-$('prev').onclick = () => go(-1); $('next').onclick = () => go(1);
-track.addEventListener('keydown', e => { if (e.key === 'ArrowLeft'){ e.preventDefault(); go(-1); } if (e.key === 'ArrowRight'){ e.preventDefault(); go(1); } });
-document.querySelectorAll('[data-look]').forEach(b => b.onclick = () => {
-  lookKind = b.dataset.look;
-  document.querySelectorAll('[data-look]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
-  track.style.opacity = 0;
-  setTimeout(() => { renderLooks(); track.style.transition = 'opacity .35s'; track.style.opacity = 1; }, RM ? 0 : 180);
-});
-(() => { let down = null;   // мышкой можно тянуть карусель на компьютере
-  track.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = {x:e.clientX, s:track.scrollLeft}; track.style.scrollSnapType = 'none'; track.style.scrollBehavior = 'auto'; });
-  addEventListener('pointermove', e => { if (down) track.scrollLeft = down.s - (e.clientX - down.x); });
-  addEventListener('pointerup', () => { if (!down) return; down = null; track.style.scrollSnapType = ''; track.style.scrollBehavior = ''; go(0); });
-})();
-renderLooks();
 
 // ---------- семья по ссылке ----------
 let famKey = '', fam = null, home = -1;     // home — какая семья отвечает по общей ссылке (homes)
